@@ -1,4 +1,5 @@
 using CorrelationId;
+using NttBankApi.Api.Endpoints.Customers.v1;
 using NttBankApi.Application;
 using NttBankApi.Infrastructure.Configurations;
 using NttBankApi.Infrastructure.Extensions;
@@ -34,6 +35,7 @@ app.AddHealthCheckEndpoints();
 app.UseOpenTelemetryPrometheusScrapingEndpoint("metrics");
 app.UseAuthentication();
 app.UseAuthorization();
+app.AddCustomersEndpoints();
 
 await app.RunAsync();
 
