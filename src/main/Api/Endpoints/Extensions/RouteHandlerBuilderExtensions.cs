@@ -9,6 +9,7 @@ internal static class RouteHandlerBuilderExtensions
             ArgumentNullException.ThrowIfNull(builder);
 
             return builder
+                .ProducesProblem(StatusCodes.Status400BadRequest)
                 .Produces(StatusCodes.Status401Unauthorized)
                 .Produces(StatusCodes.Status403Forbidden)
                 .ProducesProblem(StatusCodes.Status404NotFound)

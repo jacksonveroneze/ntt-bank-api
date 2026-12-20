@@ -9,6 +9,10 @@
   </ItemGroup>
 
   <ItemGroup>
+    <InternalsVisibleTo Include="UnitTests" />
+  </ItemGroup>
+
+  <ItemGroup>
     <PackageReference Include="CorrelationId" />
     <PackageReference Include="Mapster.DependencyInjection" />
     <PackageReference Include="FluentValidation.DependencyInjectionExtensions" />
