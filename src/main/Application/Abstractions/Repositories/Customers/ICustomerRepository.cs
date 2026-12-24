@@ -13,4 +13,8 @@ public interface ICustomerRepository
     Task<Page<Customer>> GetPagedAsync(
         CustomerPagedFilter filter,
         CancellationToken cancellationToken);
+
+    Task<bool> DeleteByIdAsync(
+        int id,
+        CancellationToken cancellationToken);
 }

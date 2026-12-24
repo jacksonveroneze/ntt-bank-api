@@ -44,6 +44,17 @@ public sealed class CustomerRepository(
         return data.ToPage(pagination, count);
     }
 
+    public async Task<bool> DeleteByIdAsync(
+        int id,
+        CancellationToken cancellationToken)
+    {
+        int affected = await efRepository.DbSet
+            .Where(customer => customer.Id == id)
+            .ExecuteDeleteAsync(cancellationToken);
+
+        return affected > 0;
+    }
+
     internal static IQueryable<Customer> ApplyFilter(
         IQueryable<Customer> query,
         CustomerPagedFilter filter)
