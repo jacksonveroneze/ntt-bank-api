@@ -1,6 +1,7 @@
 using System.Diagnostics.CodeAnalysis;
 using Microsoft.Extensions.DependencyInjection;
 using NttBankApi.Application.Abstractions.Repositories.Customers;
+using NttBankApi.Application.Features.Customers.DeleteCustomerById;
 using NttBankApi.Application.Features.Customers.GetCustomerById;
 using NttBankApi.Infrastructure.Repositories.Customers;
 
@@ -16,6 +17,7 @@ public static class AppServicesExtensions
 
         services.AddScoped<ICustomerRepository, CustomerRepository>();
         services.AddScoped<IGetCustomerByIdUseCase, GetCustomerByIdUseCase>();
+        services.AddScoped<IDeleteCustomerByIdUseCase, DeleteCustomerByIdUseCase>();
 
         #endregion
 

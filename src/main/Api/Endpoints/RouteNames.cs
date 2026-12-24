@@ -5,4 +5,6 @@ internal static class RouteNames
     public const string Route = "Name";
 
     public const string GetCustomerById = "GetCustomerById";
+
+    public const string DeleteCustomerById = "DeleteCustomerById";
 }
