@@ -9,4 +9,6 @@ public static class AuthorizationScopes
     public const string CustomersDelete = "customers.delete";
 
     public const string AccountsRead = "accounts.read";
+
+    public const string CardsRead = "cards.read";
 }

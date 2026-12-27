@@ -15,7 +15,7 @@ public sealed class Account
 
     public DateTimeOffset? OpenDate { get; }
 
-    private Account( 
+    private Account(
         string? customerId, string? accountType,
         Money? balance, DateTimeOffset? openDate)
     {

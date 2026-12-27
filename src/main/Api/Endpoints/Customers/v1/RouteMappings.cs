@@ -18,6 +18,7 @@ internal static class RouteMappings
             builder.AddGetById();
             builder.AddGetPaged();
             builder.AddDeleteById();
+            builder.AddGetCardsPaged();
 
             return app;
         }

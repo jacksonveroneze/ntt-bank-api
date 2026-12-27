@@ -20,6 +20,18 @@ public sealed class AccountRepository(
             filter => filter.Id == id, cancellationToken);
     }
 
+    public async Task<IReadOnlyCollection<string>> GetIdsByCustomerIdAsync(
+        string customerId,
+        CancellationToken cancellationToken)
+    {
+        var accounts = await efRepository.GetAllAsync(
+            account => account.CustomerId == customerId, cancellationToken);
+
+        return accounts
+            .Select(account => account.Id)
+            .ToArray();
+    }
+
     public Task<Page<Account>> GetPagedAsync(
         AccountPagedFilter filter,
         CancellationToken cancellationToken)

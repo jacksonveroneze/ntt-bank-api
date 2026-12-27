@@ -11,4 +11,6 @@ public static class AuthorizationPolicies
     public const string CustomersDelete = "CustomersDelete";
 
     public const string AccountsRead = "AccountsRead";
+
+    public const string CardsRead = "CardsRead";
 }
