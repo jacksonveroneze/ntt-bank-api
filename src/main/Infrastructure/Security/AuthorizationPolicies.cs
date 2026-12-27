@@ -9,4 +9,6 @@ public static class AuthorizationPolicies
     public const string CustomersRead = "CustomersRead";
 
     public const string CustomersDelete = "CustomersDelete";
+
+    public const string AccountsRead = "AccountsRead";
 }

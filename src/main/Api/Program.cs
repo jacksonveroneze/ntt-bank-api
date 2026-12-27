@@ -1,4 +1,6 @@
 using CorrelationId;
+using NttBankApi.Api.Endpoints.Accounts.v1;
+using NttBankApi.Api.Endpoints.Accounts.v1.Models;
 using NttBankApi.Api.Endpoints.Customers.v1;
 using NttBankApi.Api.Endpoints.Customers.v1.Models;
 using NttBankApi.Infrastructure.Configurations;
@@ -21,7 +23,9 @@ builder.Services
     .AddJsonOptionsSerialize()
     .AddCorrelation()
     .AddCultureConfiguration()
-    .AddMapper(new GetCustomersPagedRestMapper())
+    .AddMapper(
+        new GetCustomersPagedRestMapper(),
+        new GetAccountsPagedRestMapper())
     .AddDatabase(appConfiguration, builder.Environment)
     .AddApplicationServices()
     .AddOpenTelemetry(appConfiguration)
@@ -36,6 +40,7 @@ app.UseOpenTelemetryPrometheusScrapingEndpoint("metrics");
 app.UseAuthentication();
 app.UseAuthorization();
 app.AddCustomersEndpoints();
+app.AddAccountsEndpoints();
 
 await app.RunAsync();
 

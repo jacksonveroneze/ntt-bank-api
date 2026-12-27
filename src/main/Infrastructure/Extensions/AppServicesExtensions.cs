@@ -1,10 +1,14 @@
 using System.Diagnostics.CodeAnalysis;
 using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
+using NttBankApi.Application.Abstractions.Repositories.Accounts;
 using NttBankApi.Application.Abstractions.Repositories.Customers;
+using NttBankApi.Application.Features.Accounts.GetAccountById;
+using NttBankApi.Application.Features.Accounts.GetAccountsPaged;
 using NttBankApi.Application.Features.Customers.DeleteCustomerById;
 using NttBankApi.Application.Features.Customers.GetCustomerById;
 using NttBankApi.Application.Features.Customers.GetCustomersPaged;
+using NttBankApi.Infrastructure.Repositories.Accounts;
 using NttBankApi.Infrastructure.Repositories.Customers;
 
 namespace NttBankApi.Infrastructure.Extensions;
@@ -23,6 +27,11 @@ public static class AppServicesExtensions
 
         services.AddScoped<IGetCustomersPagedUseCase, GetCustomersPagedUseCase>();
         services.AddScoped<IValidator<GetCustomersPagedRequest>, GetCustomersPagedValidator>();
+
+        services.AddScoped<IAccountRepository, AccountRepository>();
+        services.AddScoped<IGetAccountByIdUseCase, GetAccountByIdUseCase>();
+        services.AddScoped<IGetAccountsPagedUseCase, GetAccountsPagedUseCase>();
+        services.AddScoped<IValidator<GetAccountsPagedRequest>, GetAccountsPagedValidator>();
 
         #endregion
 
