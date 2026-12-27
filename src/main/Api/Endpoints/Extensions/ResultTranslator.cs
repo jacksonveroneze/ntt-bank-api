@@ -66,7 +66,7 @@ internal static class ResultTranslator
 
     private static IResult CreateProblemDetailsResult(Result result)
     {
-        int statusCode = MapStatusCode(result.Type);
+        var statusCode = MapStatusCode(result.Type);
 
         ProblemDetails problem = new()
         {

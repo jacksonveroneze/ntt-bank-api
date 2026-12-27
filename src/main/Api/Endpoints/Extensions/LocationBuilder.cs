@@ -34,8 +34,8 @@ internal static class LocationBuilder
         string routeName,
         IDictionary<string, object> routeValues)
     {
-        string uri = linkGenerator.GetUriByName(context, routeName, routeValues)
-                     ?? throw new InvalidOperationException($"Route '{routeName}' not found or invalid.");
+        var uri = linkGenerator.GetUriByName(context, routeName, routeValues)
+                  ?? throw new InvalidOperationException($"Route '{routeName}' not found or invalid.");
 
         return new Uri(uri);
     }

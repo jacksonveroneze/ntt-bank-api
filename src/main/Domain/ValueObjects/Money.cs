@@ -22,7 +22,7 @@ public sealed record Money
 
     public static Result<Money> Create(decimal amount, string currency)
     {
-        if (currency is null
+        if (string.IsNullOrEmpty(currency)
             || currency.Length != CurrencyLength
             || !currency.All(char.IsAsciiLetter))
         {
@@ -31,11 +31,5 @@ public sealed record Money
 
         return Result<Money>.WithSuccess(
             new Money(amount, currency.ToUpperInvariant()));
-    }
-
-    // saldo é dado financeiro: não vai para log (CONST-004)
-    public override string ToString()
-    {
-        return "***";
     }
 }

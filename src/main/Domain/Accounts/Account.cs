@@ -5,13 +5,7 @@ namespace NttBankApi.Domain.Accounts;
 
 public sealed class Account
 {
-    private const int IdMaxLength = 20;
-
-    private static readonly Error IdInvalid =
-        Error.Create("Account.IdInvalid",
-            "Id is required and must have at most 20 characters.");
-
-    public string Id { get; }
+    public string Id { get; } = string.Empty;
 
     public string? CustomerId { get; }
 
@@ -21,25 +15,21 @@ public sealed class Account
 
     public DateTimeOffset? OpenDate { get; }
 
-    private Account(string id, string? customerId,
-        string? accountType, Money? balance, DateTimeOffset? openDate)
+    private Account( 
+        string? customerId, string? accountType,
+        Money? balance, DateTimeOffset? openDate)
     {
-        Id = id;
         CustomerId = customerId;
         AccountType = accountType;
         Balance = balance;
         OpenDate = openDate;
     }
 
-    public static Result<Account> Create(string id, string? customerId,
-        string? accountType, Money? balance, DateTimeOffset? openDate)
+    public static Result<Account> Create(
+        string? customerId, string? accountType,
+        Money? balance, DateTimeOffset? openDate)
     {
-        if (string.IsNullOrWhiteSpace(id) || id.Length > IdMaxLength)
-        {
-            return Result<Account>.FromInvalid(IdInvalid);
-        }
-
         return Result<Account>.WithSuccess(
-            new Account(id, customerId, accountType, balance, openDate));
+            new Account(customerId, accountType, balance, openDate));
     }
 }

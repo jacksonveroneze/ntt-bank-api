@@ -19,24 +19,14 @@ public sealed record Email
 
     public static Result<Email> Create(string value)
     {
-        string sanitized = value.Trim().ToLowerInvariant();
+        var sanitized = value.Trim().ToLowerInvariant();
 
-        if (sanitized.Length == 0)
-        {
-            return Result<Email>.FromInvalid(Invalid);
-        }
-
-        if (sanitized.Length > MaxLength)
+        if (sanitized.Length is 0 or > MaxLength)
         {
             return Result<Email>.FromInvalid(Invalid);
         }
 
         return Result<Email>.WithSuccess(
             new Email(sanitized));
-    }
-
-    public override string ToString()
-    {
-        return "***";
     }
 }

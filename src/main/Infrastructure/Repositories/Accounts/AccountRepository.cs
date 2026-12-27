@@ -26,15 +26,11 @@ public sealed class AccountRepository(
     {
         ArgumentNullException.ThrowIfNull(filter);
 
-        PaginationParameters pagination = filter.Pagination
-            ?? throw new ArgumentException(
-                "Pagination is required.", nameof(filter));
-
         Expression<Func<Account, bool>> expression =
             AccountPagedFilterBuilder.Create(filter).Build();
 
         return efRepository.GetPagedAsync(
-            pagination,
+            filter.Pagination!,
             expression,
             account => account.Id,
             cancellationToken);

@@ -22,11 +22,8 @@ public sealed class DeleteCustomerByIdUseCase(
                 .FromNotFound(DomainErrors.CustomerError.NotFound);
         }
 
-        bool deleted = await repository
-            .DeleteByIdAsync(request.Id, cancellationToken);
+        repository.Delete(entity);
 
-        return deleted
-            ? Result.Result.WithSuccess()
-            : Result.Result.FromNotFound(DomainErrors.CustomerError.NotFound);
+        return Result.Result.WithSuccess();
     }
 }

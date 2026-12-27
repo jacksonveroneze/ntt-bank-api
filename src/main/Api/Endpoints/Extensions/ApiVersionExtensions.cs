@@ -15,7 +15,7 @@ internal static class ApiVersionExtensions
 
         versions ??= [1];
 
-        foreach (int version in versions)
+        foreach (var version in versions)
         {
             apiVersionSetBuilder.HasApiVersion(
                 new ApiVersion(version));

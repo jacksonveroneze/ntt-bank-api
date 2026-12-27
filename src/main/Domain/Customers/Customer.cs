@@ -12,7 +12,7 @@ public sealed class Customer
         Error.Create("Customer.NameInvalid",
             "Name is required and must have at most 256 characters.");
 
-    public int Id { get; }
+    public string Id { get; } = string.Empty;
 
     public string Name { get; }
 
@@ -30,7 +30,8 @@ public sealed class Customer
 
     public CustomerStatus Status { get; }
 
-    private Customer(string name, Email email,
+    private Customer(
+        string name, Email email,
         string city, string state, DateOnly joinDate,
         DateTimeOffset createdAt, Gender gender, CustomerStatus status)
     {
@@ -44,11 +45,12 @@ public sealed class Customer
         Status = status;
     }
 
-    public static Result<Customer> Create(string name, Email email,
+    public static Result<Customer> Create(
+        string name, Email email,
         string city, string state, DateOnly joinDate,
         Gender gender, DateTimeOffset createdAt)
     {
-        string sanitizedName = name.Trim();
+        var sanitizedName = name.Trim();
 
         if (sanitizedName.Length is 0 or > NameMaxLength)
         {

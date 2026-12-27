@@ -7,14 +7,12 @@ namespace NttBankApi.Application.Abstractions.Repositories.Customers;
 public interface ICustomerRepository
 {
     Task<Customer?> GetByIdAsync(
-        int id,
+        string id,
         CancellationToken cancellationToken);
 
     Task<Page<Customer>> GetPagedAsync(
         CustomerPagedFilter filter,
         CancellationToken cancellationToken);
 
-    Task<bool> DeleteByIdAsync(
-        int id,
-        CancellationToken cancellationToken);
+    void Delete(Customer entity);
 }
