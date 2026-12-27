@@ -19,5 +19,6 @@ public class DefaultDbContext(
         modelBuilder.HasDefaultSchema(Schema);
 
         modelBuilder.ApplyConfiguration(new CustomerConfiguration());
+        modelBuilder.ApplyConfiguration(new AccountConfiguration());
     }
 }
