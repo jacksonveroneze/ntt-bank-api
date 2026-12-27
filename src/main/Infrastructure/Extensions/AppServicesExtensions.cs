@@ -1,8 +1,10 @@
 using System.Diagnostics.CodeAnalysis;
+using FluentValidation;
 using Microsoft.Extensions.DependencyInjection;
 using NttBankApi.Application.Abstractions.Repositories.Customers;
 using NttBankApi.Application.Features.Customers.DeleteCustomerById;
 using NttBankApi.Application.Features.Customers.GetCustomerById;
+using NttBankApi.Application.Features.Customers.GetCustomersPaged;
 using NttBankApi.Infrastructure.Repositories.Customers;
 
 namespace NttBankApi.Infrastructure.Extensions;
@@ -18,6 +20,9 @@ public static class AppServicesExtensions
         services.AddScoped<ICustomerRepository, CustomerRepository>();
         services.AddScoped<IGetCustomerByIdUseCase, GetCustomerByIdUseCase>();
         services.AddScoped<IDeleteCustomerByIdUseCase, DeleteCustomerByIdUseCase>();
+
+        services.AddScoped<IGetCustomersPagedUseCase, GetCustomersPagedUseCase>();
+        services.AddScoped<IValidator<GetCustomersPagedRequest>, GetCustomersPagedValidator>();
 
         #endregion
 

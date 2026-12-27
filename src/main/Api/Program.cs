@@ -1,6 +1,6 @@
 using CorrelationId;
 using NttBankApi.Api.Endpoints.Customers.v1;
-using NttBankApi.Application;
+using NttBankApi.Api.Endpoints.Customers.v1.Models;
 using NttBankApi.Infrastructure.Configurations;
 using NttBankApi.Infrastructure.Extensions;
 
@@ -21,7 +21,7 @@ builder.Services
     .AddJsonOptionsSerialize()
     .AddCorrelation()
     .AddCultureConfiguration()
-    .AddMapper(AssemblyReference.Assembly)
+    .AddMapper(new GetCustomersPagedRestMapper())
     .AddDatabase(appConfiguration, builder.Environment)
     .AddApplicationServices()
     .AddOpenTelemetry(appConfiguration)

@@ -1,5 +1,4 @@
 using System.Diagnostics.CodeAnalysis;
-using System.Reflection;
 using Mapster;
 using MapsterMapper;
 using Microsoft.Extensions.DependencyInjection;
@@ -11,7 +10,7 @@ namespace NttBankApi.Infrastructure.Extensions;
 public static class MapperExtensions
 {
     public static IServiceCollection AddMapper(
-        this IServiceCollection services, Assembly assembly)
+        this IServiceCollection services, params IRegister[] registers)
     {
         var config = TypeAdapterConfig.GlobalSettings;
 
@@ -20,6 +19,8 @@ public static class MapperExtensions
 
         config.Scan(typeof(MapperExtensions).Assembly);
         config.Scan(typeof(AssemblyReference).Assembly);
+
+        config.Apply(registers);
 
         services.AddSingleton(config);
 
