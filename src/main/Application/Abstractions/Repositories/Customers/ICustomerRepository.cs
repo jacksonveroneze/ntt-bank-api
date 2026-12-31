@@ -13,6 +13,4 @@ public interface ICustomerRepository
     Task<Page<Customer>> GetPagedAsync(
         CustomerPagedFilter filter,
         CancellationToken cancellationToken);
-
-    void Delete(Customer entity);
 }

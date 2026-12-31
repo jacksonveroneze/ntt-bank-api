@@ -4,7 +4,7 @@ using MapsterMapper;
 using Microsoft.AspNetCore.Mvc;
 using NttBankApi.Api.Endpoints.Cards.v1.Models;
 using NttBankApi.Api.Endpoints.Extensions;
-using NttBankApi.Application.Features.Transactions.GetCardTransactionsPaged;
+using NttBankApi.Application.Features.Cards.GetCardTransactionsPaged;
 using NttBankApi.Infrastructure.Security;
 
 namespace NttBankApi.Api.Endpoints.Cards.v1;
@@ -30,26 +30,16 @@ internal static class GetCardTransactionsPagedEndpoint
 
                     if (!validation.IsValid)
                     {
-                        return Results.ValidationProblem(validation.ToDictionary());
+                        return Results.ValidationProblem(
+                            validation.ToDictionary());
                     }
 
                     var output = await useCase.ExecuteAsync(
                         input, cancellationToken);
 
-                    if (output.IsFailure)
-                    {
-                        return output.ToIResult();
-                    }
-
-                    var value = output.Value
-                        ?? throw new InvalidOperationException("Missing result value.");
-
-                    var response = mapper.Map<GetCardTransactionsPagedResponse,
-                        GetCardTransactionsPagedRestResponse>(value);
-
-                    return Results.Ok(response);
+                    return output.ToIResult();
                 })
-                .Produces<GetCardTransactionsPagedRestResponse>()
+                .Produces<GetCardTransactionsPagedResponse>()
                 .AddDefaultResponseEndpoints()
                 .RequireAuthorization(AuthorizationPolicies.CardTransactionsRead);
 

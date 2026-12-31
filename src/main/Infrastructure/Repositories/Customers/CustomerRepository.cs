@@ -13,7 +13,8 @@ using NttBankApi.Infrastructure.Context;
 namespace NttBankApi.Infrastructure.Repositories.Customers;
 
 public sealed class CustomerRepository(
-    IEfCoreRepository<Customer, DefaultDbContext> efRepository) : ICustomerRepository
+    IEfCoreRepository<Customer, DefaultDbContext> efRepository) 
+    : ICustomerRepository
 {
     public Task<Customer?> GetByIdAsync(
         int id,
@@ -37,10 +38,5 @@ public sealed class CustomerRepository(
             expression,
             account => account.Id,
             cancellationToken);
-    }
-
-    public void Delete(Customer entity)
-    {
-        efRepository.Delete(entity);
     }
 }

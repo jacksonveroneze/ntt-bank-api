@@ -30,26 +30,16 @@ internal static class GetAccountsPagedEndpoint
 
                     if (!validation.IsValid)
                     {
-                        return Results.ValidationProblem(validation.ToDictionary());
+                        return Results.ValidationProblem(
+                            validation.ToDictionary());
                     }
 
                     var output = await useCase.ExecuteAsync(
                         input, cancellationToken);
 
-                    if (output.IsFailure)
-                    {
-                        return output.ToIResult();
-                    }
-
-                    var value = output.Value
-                        ?? throw new InvalidOperationException("Missing result value.");
-
-                    var response = mapper.Map<GetAccountsPagedResponse,
-                        GetAccountsPagedRestResponse>(value);
-
-                    return Results.Ok(response);
+                    return output.ToIResult();
                 })
-                .Produces<GetAccountsPagedRestResponse>()
+                .Produces<GetAccountsPagedResponse>()
                 .AddDefaultResponseEndpoints()
                 .RequireAuthorization(AuthorizationPolicies.AccountsRead);
 

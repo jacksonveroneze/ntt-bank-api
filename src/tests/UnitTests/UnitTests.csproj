@@ -27,8 +27,4 @@
     <ProjectReference Include="..\..\main\Infrastructure\Infrastructure.csproj" />
   </ItemGroup>
 
-  <ItemGroup>
-    <Folder Include="Infrastructure\Repositories\" />
-  </ItemGroup>
-
 </Project>

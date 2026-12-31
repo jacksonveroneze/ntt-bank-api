@@ -30,7 +30,7 @@ builder.Services
         new GetCustomersPagedRestMapper(),
         new GetAccountsPagedRestMapper(),
         new GetCardsPagedRestMapper(),
-        new GetTransactionsPagedRestMapper(),
+        new GetAccountTransactionsPagedRestMapper(),
         new GetCardTransactionsPagedRestMapper())
     .AddDatabase(appConfiguration, builder.Environment)
     .AddApplicationServices()

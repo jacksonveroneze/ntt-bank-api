@@ -30,26 +30,16 @@ internal static class GetCardsPagedEndpoint
 
                     if (!validation.IsValid)
                     {
-                        return Results.ValidationProblem(validation.ToDictionary());
+                        return Results.ValidationProblem(
+                            validation.ToDictionary());
                     }
 
                     var output = await useCase.ExecuteAsync(
                         input, cancellationToken);
 
-                    if (output.IsFailure)
-                    {
-                        return output.ToIResult();
-                    }
-
-                    var value = output.Value
-                        ?? throw new InvalidOperationException("Missing result value.");
-
-                    var response = mapper.Map<GetCardsPagedResponse,
-                        GetCardsPagedRestResponse>(value);
-
-                    return Results.Ok(response);
+                    return output.ToIResult();
                 })
-                .Produces<GetCardsPagedRestResponse>()
+                .Produces<GetCardsPagedResponse>()
                 .AddDefaultResponseEndpoints()
                 .RequireAuthorization(AuthorizationPolicies.CardsRead);
 

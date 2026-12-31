@@ -10,7 +10,8 @@ using NttBankApi.Infrastructure.Context;
 namespace NttBankApi.Infrastructure.Repositories.Accounts;
 
 public sealed class AccountRepository(
-    IEfCoreRepository<Account, DefaultDbContext> efRepository) : IAccountRepository
+    IEfCoreRepository<Account, DefaultDbContext> efRepository) 
+    : IAccountRepository
 {
     public Task<Account?> GetByIdAsync(
         int id,

@@ -1,6 +1,4 @@
 using Mapster;
-using NttBankApi.Application.Common.Models.Response;
-using NttBankApi.Application.Features.Cards.Common.Models;
 using NttBankApi.Application.Features.Cards.GetCardsPaged;
 
 namespace NttBankApi.Api.Endpoints.Customers.v1.Models;
@@ -19,13 +17,5 @@ public sealed class GetCardsPagedRestMapper : IRegister
             .Map(dest => dest.PageSize, src => src.PageSize)
             .Map(dest => dest.OrderBy, src => src.OrderBy)
             .Map(dest => dest.Order, src => src.Order);
-
-        // tipos aninhados mapeados para si mesmos, exigidos por RequireExplicitMapping
-        config.NewConfig<CardResponse, CardResponse>();
-        config.NewConfig<PageInfoResponse, PageInfoResponse>();
-
-        config.NewConfig<GetCardsPagedResponse, GetCardsPagedRestResponse>()
-            .Map(dest => dest.Data, src => src.Data)
-            .Map(dest => dest.Pagination, src => src.Pagination);
     }
 }
