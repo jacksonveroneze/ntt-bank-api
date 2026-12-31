@@ -2,20 +2,20 @@ using FluentValidation;
 using FluentValidation.Results;
 using MapsterMapper;
 using Microsoft.AspNetCore.Mvc;
-using NttBankApi.Api.Endpoints.Accounts.v1.Models;
+using NttBankApi.Api.Endpoints.Customers.v1.Models;
 using NttBankApi.Api.Endpoints.Extensions;
 using NttBankApi.Application.Features.Accounts.GetAccountsPaged;
 using NttBankApi.Infrastructure.Security;
 
-namespace NttBankApi.Api.Endpoints.Accounts.v1;
+namespace NttBankApi.Api.Endpoints.Customers.v1;
 
 internal static class GetAccountsPagedEndpoint
 {
     extension(RouteGroupBuilder builder)
     {
-        public RouteGroupBuilder AddGetPaged()
+        public RouteGroupBuilder AddGetAccountsPaged()
         {
-            builder.MapGet(string.Empty, async (
+            builder.MapGet("{customerId:int}/accounts", async (
                     [FromServices] IMapper mapper,
                     [FromServices] IValidator<GetAccountsPagedRequest> validator,
                     [FromServices] IGetAccountsPagedUseCase useCase,

@@ -13,7 +13,5 @@ public sealed record GetAccountsPagedRequest()
 
     private const SortDirection DefaultOrder = SortDirection.Ascending;
 
-    public int? CustomerId { get; init; }
-
-    public string? AccountType { get; init; }
+    public int CustomerId { get; init; }
 }

@@ -17,15 +17,8 @@ public sealed class AccountPagedFilterBuilder(
     {
         FilterBuilder<Account> builder = new();
 
-        if (filter.CustomerId is not null)
-        {
-            builder.And(account => account.CustomerId == filter.CustomerId);
-        }
-
-        if (!string.IsNullOrWhiteSpace(filter.AccountType))
-        {
-            builder.And(account => account.AccountType == filter.AccountType);
-        }
+        // sempre aplicado: a consulta nunca pode ficar sem o cliente
+        builder.And(account => account.CustomerId == filter.CustomerId);
 
         return builder.Build();
     }

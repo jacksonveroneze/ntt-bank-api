@@ -4,8 +4,6 @@ using System.Net.Http.Headers;
 using System.Reflection;
 using System.Text.Json;
 using JacksonVeroneze.NET.EntityFramework.Interfaces;
-using JacksonVeroneze.NET.Pagination.Offset;
-using JacksonVeroneze.NET.Pagination.Offset.Extensions;
 using Microsoft.AspNetCore.Mvc.Testing;
 using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
@@ -22,11 +20,6 @@ namespace NttBankApi.ApiTests.Endpoints.Accounts.v1;
 public sealed class AccountEndpointTests : IDisposable
 {
     private const string ReadScope = "accounts.read";
-
-    private static readonly string[] AllFields =
-    [
-        "id", "customerId", "branchId", "accountType", "balance", "openDate", "status",
-    ];
 
     private readonly List<Account> _accounts = [];
 
@@ -57,74 +50,6 @@ public sealed class AccountEndpointTests : IDisposable
     {
         _factory.Dispose();
         _baseFactory.Dispose();
-    }
-
-    // CA-02
-    [Fact]
-    public async Task GetPaged_Ca02NoFilter_ReturnsAllFieldsOrderedByNumericIdAsync()
-    {
-        // Arrange
-        _accounts.Add(FullAccount(10, 1, "savings"));
-        _accounts.Add(FullAccount(2, 1, "savings"));
-
-        // Act
-        using JsonDocument body = await GetJsonAsync("/v1/accounts");
-
-        // Assert
-        Ids(body).ShouldBe([2, 10]);
-        body.RootElement.GetProperty("data")[0].EnumerateObject()
-            .Select(property => property.Name)
-            .ShouldBe(AllFields);
-        JsonElement pagination = body.RootElement.GetProperty("pagination");
-        pagination.GetProperty("page").GetInt32().ShouldBe(1);
-        pagination.GetProperty("pageSize").GetInt32().ShouldBe(20);
-    }
-
-    // CA-03
-    [Theory]
-    [InlineData("?customerId=1", new[] { 1, 2 })]
-    [InlineData("?accountType=checking", new[] { 2, 3 })]
-    [InlineData("?customerId=1&accountType=checking", new[] { 2 })]
-    [InlineData("?customerId=9", new int[0])]
-    public async Task GetPaged_Ca03Filters_ReturnOnlyExactMatchesAsync(
-        string query, int[] expected)
-    {
-        // Arrange
-        _accounts.Add(FullAccount(1, 1, "savings"));
-        _accounts.Add(FullAccount(2, 1, "checking"));
-        _accounts.Add(FullAccount(3, 2, "checking"));
-
-        // Act
-        using JsonDocument body = await GetJsonAsync($"/v1/accounts{query}");
-
-        // Assert
-        Ids(body).ShouldBe(expected);
-    }
-
-    // CA-04
-    [Theory]
-    [InlineData("?pageSize=101")]
-    [InlineData("?page=-1")]
-    [InlineData("?orderBy=openDate")]
-    [InlineData("?order=Descending")]
-    [InlineData("?customerId=")]
-    [InlineData("?customerId=%20")]
-    [InlineData("?customerId=abc")]
-    [InlineData("?customerId=0")]
-    [InlineData("?accountType=%20")]
-    [InlineData("?accountType=1234567890123456789012345678901")]
-    public async Task GetPaged_Ca04InvalidInput_ReturnsBadRequestAsync(string query)
-    {
-        // Arrange
-        using HttpClient client = CreateClient(ReadScope);
-
-        // Act
-        using HttpResponseMessage response = await client.GetAsync(
-            new Uri($"/v1/accounts{query}", UriKind.Relative));
-
-        // Assert
-        response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
-        _store.Invocations.ShouldBeEmpty();
     }
 
     // CA-05
@@ -183,9 +108,7 @@ public sealed class AccountEndpointTests : IDisposable
 
     // CA-08
     [Theory]
-    [InlineData("/v1/accounts", null, HttpStatusCode.Unauthorized)]
     [InlineData("/v1/accounts/1", null, HttpStatusCode.Unauthorized)]
-    [InlineData("/v1/accounts", "customers.read", HttpStatusCode.Forbidden)]
     [InlineData("/v1/accounts/1", "customers.read", HttpStatusCode.Forbidden)]
     public async Task Get_Ca08NoPermission_IsRejectedAsync(
         string path, string? scope, HttpStatusCode expected)
@@ -225,14 +148,6 @@ public sealed class AccountEndpointTests : IDisposable
         return account;
     }
 
-    private static List<int> Ids(JsonDocument body)
-    {
-        return body.RootElement.GetProperty("data")
-            .EnumerateArray()
-            .Select(item => item.GetProperty("id").GetInt32())
-            .ToList();
-    }
-
     private void SetupStore()
     {
         _store
@@ -241,30 +156,6 @@ public sealed class AccountEndpointTests : IDisposable
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync((Expression<Func<Account, bool>> expression, CancellationToken _) =>
                 _accounts.SingleOrDefault(expression.Compile()));
-
-        _store
-            .Setup(store => store.GetPagedAsync(
-                It.IsAny<PaginationParameters>(),
-                It.IsAny<Expression<Func<Account, bool>>>(),
-                It.IsAny<Expression<Func<Account, int>>>(),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync((
-                PaginationParameters pagination,
-                Expression<Func<Account, bool>> expression,
-                Expression<Func<Account, int>> order,
-                CancellationToken _) =>
-            {
-                Account[] matches = _accounts
-                    .Where(expression.Compile())
-                    .OrderBy(order.Compile())
-                    .ToArray();
-
-                return matches
-                    .Skip((pagination.Page - 1) * pagination.PageSize)
-                    .Take(pagination.PageSize)
-                    .ToArray()
-                    .ToPage(pagination, matches.Length);
-            });
     }
 
     private async Task<JsonDocument> GetJsonAsync(string path)

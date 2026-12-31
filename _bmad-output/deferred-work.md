@@ -13,3 +13,6 @@
 - source_plan: `_bmad-output/plan-align-cards-schema.md`
   summary: Os ApiTests continuam falhando de forma intermitente, então "testes verdes" (CA-06, CONST-009) não se garante em uma execução (medium).
   evidence: O commit base `a556c5f` falhou em 4 de 16 execuções; a branch, em 2 de 6. Causa provável é o `AddMapper` já registrado acima, não reconfirmada nesta mudança.
+- source_plan: `_bmad-output/plan-get-customer-accounts.md`
+  summary: Os ApiTests seguem falhando de forma intermitente, o que impede garantir "testes verdes" em uma execução (medium).
+  evidence: 2 falhas em 7 execuções nesta mudança, ambas em `GetCustomersPagedEndpointTests`, que o diff não altera; causa provável é o `AddMapper` já registrado, não reconfirmada.

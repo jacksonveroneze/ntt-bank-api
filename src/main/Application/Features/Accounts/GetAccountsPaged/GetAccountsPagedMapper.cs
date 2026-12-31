@@ -13,7 +13,6 @@ public sealed class GetAccountsPagedMapper : IRegister
 
         config.NewConfig<GetAccountsPagedRequest, AccountPagedFilter>()
             .Map(dest => dest.CustomerId, src => src.CustomerId)
-            .Map(dest => dest.AccountType, src => src.AccountType)
             .Map(dest => dest.Pagination, src => src);
 
         // Page/PageSize garantidos pelo Validator (NotNull); sem `!` (CONV-003)
