@@ -1,7 +1,6 @@
 using System.Linq.Expressions;
 using System.Net;
 using System.Net.Http.Headers;
-using System.Reflection;
 using System.Text.Json;
 using JacksonVeroneze.NET.EntityFramework.Interfaces;
 using JacksonVeroneze.NET.Pagination.Offset;
@@ -216,8 +215,7 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
     public async Task GetCards_Ca04CardWithoutOptionalFields_OmitsThemAsync()
     {
         // Arrange
-        _cards.Add(Card.Create(
-            1, CustomerId, null, null, null, null, null, null).Value!);
+        _cards.Add(new Card { Id = 1, CustomerId = CustomerId });
 
         // Act
         using JsonDocument body = await GetJsonAsync(Path);
@@ -250,31 +248,26 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
 
     private static Customer NewCustomer(int id)
     {
-        Customer customer = Customer.Create("Synthetic Customer",
-            null, null, null, null, null, null, null, null, null, null).Value!;
-
-        return WithId(customer, id);
+        return new Customer
+        {
+            Id = id,
+            Name = "Synthetic Customer",
+        };
     }
 
     private static Card NewCard(int id, int? customerId)
     {
-        return Card.Create(
-            id, customerId, AccountId, "debit",
-            new DateOnly(2020, 1, 31), new DateOnly(2030, 1, 31),
-            1234.56m, "active").Value!;
-    }
-
-    // o id de Customer vem do banco: não há como informá-lo pela factory
-    private static TEntity WithId<TEntity, TKey>(TEntity entity, TKey id)
-    {
-        FieldInfo field = typeof(TEntity)
-            .GetField("<Id>k__BackingField",
-                BindingFlags.Instance | BindingFlags.NonPublic)
-            .ShouldNotBeNull();
-
-        field.SetValue(entity, id);
-
-        return entity;
+        return new Card
+        {
+            Id = id,
+            CustomerId = customerId,
+            AccountId = AccountId,
+            CardType = "debit",
+            IssueDate = new DateOnly(2020, 1, 31),
+            ExpiryDate = new DateOnly(2030, 1, 31),
+            CreditLimit = 1234.56m,
+            Status = "active",
+        };
     }
 
     private static List<int> Ids(JsonDocument body)

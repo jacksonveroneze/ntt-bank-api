@@ -1,4 +1,3 @@
-using JacksonVeroneze.NET.Result;
 using NttBankApi.Domain.Enums;
 using NttBankApi.Domain.ValueObjects;
 
@@ -6,72 +5,27 @@ namespace NttBankApi.Domain.Customers;
 
 public sealed class Customer
 {
-    private const int NameMaxLength = 100;
+    public int Id { get; init; }
 
-    private static readonly Error NameInvalid =
-        Error.Create("Customer.NameInvalid",
-            "Name is required and must have at most 100 characters.");
+    public string? Name { get; init; }
 
-    public int Id { get; }
+    public Gender? Gender { get; init; }
 
-    public string? Name { get; }
+    public DateOnly? DateOfBirth { get; init; }
 
-    public Gender? Gender { get; }
+    public string? City { get; init; }
 
-    public DateOnly? DateOfBirth { get; }
+    public string? State { get; init; }
 
-    public string? City { get; }
+    public string? Phone { get; init; }
 
-    public string? State { get; }
+    public Email? Email { get; init; }
 
-    public string? Phone { get; }
+    public string? Occupation { get; init; }
 
-    public Email? Email { get; }
+    public decimal? AnnualIncome { get; init; }
 
-    public string? Occupation { get; }
+    public DateOnly? JoinDate { get; init; }
 
-    public decimal? AnnualIncome { get; }
-
-    public DateOnly? JoinDate { get; }
-
-    public int? CreditScore { get; }
-
-    private Customer(
-        string? name, Gender? gender, DateOnly? dateOfBirth,
-        string? city, string? state, string? phone, Email? email,
-        string? occupation, decimal? annualIncome,
-        DateOnly? joinDate, int? creditScore)
-    {
-        Name = name;
-        Gender = gender;
-        DateOfBirth = dateOfBirth;
-        City = city;
-        State = state;
-        Phone = phone;
-        Email = email;
-        Occupation = occupation;
-        AnnualIncome = annualIncome;
-        JoinDate = joinDate;
-        CreditScore = creditScore;
-    }
-
-    public static Result<Customer> Create(
-        string name, Gender? gender, DateOnly? dateOfBirth,
-        string? city, string? state, string? phone, Email? email,
-        string? occupation, decimal? annualIncome,
-        DateOnly? joinDate, int? creditScore)
-    {
-        var sanitizedName = name.Trim();
-
-        if (sanitizedName.Length is 0 or > NameMaxLength)
-        {
-            return Result<Customer>.FromInvalid(NameInvalid);
-        }
-
-        return Result<Customer>.WithSuccess(
-            new Customer(sanitizedName, gender, dateOfBirth,
-                city, state, phone, email,
-                occupation, annualIncome,
-                joinDate, creditScore));
-    }
+    public int? CreditScore { get; init; }
 }

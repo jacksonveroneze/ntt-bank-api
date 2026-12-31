@@ -1,47 +1,20 @@
-using JacksonVeroneze.NET.Result;
-
 namespace NttBankApi.Domain.Cards;
 
 public sealed class Card
 {
-    public int Id { get; }
+    public int Id { get; init; }
 
-    public int? CustomerId { get; }
+    public int? CustomerId { get; init; }
 
-    public int? AccountId { get; }
+    public int? AccountId { get; init; }
 
-    public string? CardType { get; }
+    public string? CardType { get; init; }
 
-    public DateOnly? IssueDate { get; }
+    public DateOnly? IssueDate { get; init; }
 
-    public DateOnly? ExpiryDate { get; }
+    public DateOnly? ExpiryDate { get; init; }
 
-    public decimal? CreditLimit { get; }
+    public decimal? CreditLimit { get; init; }
 
-    public string? Status { get; }
-
-    private Card(
-        int id, int? customerId, int? accountId, string? cardType,
-        DateOnly? issueDate, DateOnly? expiryDate,
-        decimal? creditLimit, string? status)
-    {
-        Id = id;
-        CustomerId = customerId;
-        AccountId = accountId;
-        CardType = cardType;
-        IssueDate = issueDate;
-        ExpiryDate = expiryDate;
-        CreditLimit = creditLimit;
-        Status = status;
-    }
-
-    public static Result<Card> Create(
-        int id, int? customerId, int? accountId, string? cardType,
-        DateOnly? issueDate, DateOnly? expiryDate,
-        decimal? creditLimit, string? status)
-    {
-        return Result<Card>.WithSuccess(
-            new Card(id, customerId, accountId, cardType,
-                issueDate, expiryDate, creditLimit, status));
-    }
+    public string? Status { get; init; }
 }

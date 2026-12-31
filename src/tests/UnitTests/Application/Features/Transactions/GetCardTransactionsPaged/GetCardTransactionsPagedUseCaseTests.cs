@@ -159,15 +159,30 @@ public sealed class GetCardTransactionsPagedUseCaseTests
 
     private static Card NewCard()
     {
-        return Card.Create(
-            CardId, 3, 1, "credit", new DateOnly(2020, 1, 31),
-            new DateOnly(2030, 1, 31), 10.50m, "active").Value!;
+        return new Card
+        {
+            Id = CardId,
+            CustomerId = 3,
+            AccountId = 1,
+            CardType = "credit",
+            IssueDate = new DateOnly(2020, 1, 31),
+            ExpiryDate = new DateOnly(2030, 1, 31),
+            CreditLimit = 10.50m,
+            Status = "active",
+        };
     }
 
     private static CardTransactions NewTransaction()
     {
-        return CardTransactions.Create(
-            7, CardId, new DateOnly(2026, 1, 31), "grocery", 10.50m, 1).Value!;
+        return new CardTransactions
+        {
+            Id = 7,
+            CardId = CardId,
+            TxnDate = new DateOnly(2026, 1, 31),
+            MerchantCategory = "grocery",
+            Amount = 10.50m,
+            IsFraud = 1,
+        };
     }
 
     private static GetCardTransactionsPagedRequest NewRequest()

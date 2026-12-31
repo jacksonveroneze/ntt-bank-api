@@ -1,4 +1,3 @@
-using System.Reflection;
 using JacksonVeroneze.NET.Result;
 using Mapster;
 using MapsterMapper;
@@ -23,11 +22,17 @@ public sealed class GetBranchByIdUseCaseTests
     public async Task ExecuteAsync_Ca02ExistingBranch_ReturnsAllFieldsAsync()
     {
         // Arrange
-        Branch branch = Branch.Create(
-            "Central", "Recife", "PE",
-            new DateOnly(2020, 1, 31), "TEST0000001").Value!;
+        Branch branch = new Branch
+        {
+            Id = 1,
+            BranchName = "Central",
+            City = "Recife",
+            State = "PE",
+            OpenedDate = new DateOnly(2020, 1, 31),
+            IfscCode = "TEST0000001",
+        };
 
-        SetupRepository(WithId(branch, 1));
+        SetupRepository(branch);
 
         // Act
         Result<GetBranchByIdResponse> result = await CreateUseCase()
@@ -45,9 +50,9 @@ public sealed class GetBranchByIdUseCaseTests
     public async Task ExecuteAsync_Ca03OnlyId_ReturnsNullFieldsAsync()
     {
         // Arrange
-        Branch branch = Branch.Create(null, null, null, null, null).Value!;
+        Branch branch = new() { Id = 1 };
 
-        SetupRepository(WithId(branch, 1));
+        SetupRepository(branch);
 
         // Act
         Result<GetBranchByIdResponse> result = await CreateUseCase()
@@ -88,19 +93,6 @@ public sealed class GetBranchByIdUseCaseTests
 
         // Assert
         await Should.ThrowAsync<ArgumentNullException>(ActAsync);
-    }
-
-    // o id vem do banco: não há como informá-lo pela factory
-    private static Branch WithId(Branch branch, int id)
-    {
-        FieldInfo field = typeof(Branch)
-            .GetField("<Id>k__BackingField",
-                BindingFlags.Instance | BindingFlags.NonPublic)
-            .ShouldNotBeNull();
-
-        field.SetValue(branch, id);
-
-        return branch;
     }
 
     private void SetupRepository(Branch? branch)

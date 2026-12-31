@@ -1,7 +1,6 @@
 using System.Linq.Expressions;
 using System.Net;
 using System.Net.Http.Headers;
-using System.Reflection;
 using System.Text.Json;
 using JacksonVeroneze.NET.EntityFramework.Interfaces;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -232,8 +231,7 @@ public sealed class GetTransactionsPagedEndpointTests : IDisposable
     public async Task GetTransactions_Ca07EmptyOptionalFields_OmitsThemAsync()
     {
         // Arrange
-        _transactions.Add(AccountTransactions.Create(
-            1, AccountId, null, null, null, null, null).Value!);
+        _transactions.Add(new AccountTransactions { Id = 1, AccountId = AccountId });
 
         // Act
         using JsonDocument body = await GetJsonAsync(Path);
@@ -312,26 +310,33 @@ public sealed class GetTransactionsPagedEndpointTests : IDisposable
         response.StatusCode.ShouldBe(expected);
     }
 
-    // o id vem do banco: não há como informá-lo pela factory
     private static Account NewAccount(int id)
     {
-        Account account = Account.Create(
-            1, 3, "savings", 10.50m, new DateOnly(2020, 1, 31), "active").Value!;
-
-        typeof(Account)
-            .GetField("<Id>k__BackingField",
-                BindingFlags.Instance | BindingFlags.NonPublic)
-            .ShouldNotBeNull()
-            .SetValue(account, id);
-
-        return account;
+        return new Account
+        {
+            Id = id,
+            CustomerId = 1,
+            BranchId = 3,
+            AccountType = "savings",
+            Balance = 10.50m,
+            OpenDate = new DateOnly(2020, 1, 31),
+            Status = "active",
+        };
     }
 
     private static AccountTransactions NewTransaction(
         long id, int? accountId, DateOnly? txnDate)
     {
-        return AccountTransactions.Create(
-            id, accountId, txnDate, "debit", 10.50m, "app", "grocery").Value!;
+        return new AccountTransactions
+        {
+            Id = id,
+            AccountId = accountId,
+            TxnDate = txnDate,
+            TxnType = "debit",
+            Amount = 10.50m,
+            Channel = "app",
+            MerchantCategory = "grocery",
+        };
     }
 
     private static List<long> Ids(JsonDocument body)
