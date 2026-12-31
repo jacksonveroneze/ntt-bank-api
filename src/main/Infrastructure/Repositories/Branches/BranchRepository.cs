@@ -6,7 +6,8 @@ using NttBankApi.Infrastructure.Context;
 namespace NttBankApi.Infrastructure.Repositories.Branches;
 
 public sealed class BranchRepository(
-    IEfCoreRepository<Branch, DefaultDbContext> efRepository) : IBranchRepository
+    IEfCoreRepository<Branch, DefaultDbContext> efRepository) 
+    : IBranchRepository
 {
     public Task<Branch?> GetByIdAsync(
         int id,

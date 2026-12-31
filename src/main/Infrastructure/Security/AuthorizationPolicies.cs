@@ -8,15 +8,13 @@ public static class AuthorizationPolicies
 
     public const string CustomersRead = "CustomersRead";
 
-    public const string CustomersDelete = "CustomersDelete";
-
     public const string AccountsRead = "AccountsRead";
 
     public const string BranchesRead = "BranchesRead";
 
     public const string CardsRead = "CardsRead";
 
-    public const string TransactionsRead = "TransactionsRead";
+    public const string AccountsTransactionsRead = "AccountsTransactionsRead";
 
     public const string CardTransactionsRead = "CardTransactionsRead";
 }

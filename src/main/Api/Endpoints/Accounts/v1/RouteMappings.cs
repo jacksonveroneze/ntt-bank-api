@@ -16,7 +16,7 @@ internal static class RouteMappings
                 .Factory(app, Resource, Version);
 
             builder.AddGetById();
-            builder.AddGetTransactionsPaged();
+            builder.AddGetAccountTransactionsPaged();
 
             return app;
         }

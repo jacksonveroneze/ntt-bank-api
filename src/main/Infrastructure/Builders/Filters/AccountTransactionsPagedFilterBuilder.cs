@@ -1,6 +1,6 @@
 using System.Linq.Expressions;
-using NttBankApi.Application.Features.Transactions.Common.Filters;
-using NttBankApi.Domain.Transactions;
+using NttBankApi.Application.Features.Accounts.Common.Filters;
+using NttBankApi.Domain.Accounts;
 
 namespace NttBankApi.Infrastructure.Builders.Filters;
 

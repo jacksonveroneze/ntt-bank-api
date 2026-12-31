@@ -13,14 +13,9 @@ public static class DomainErrors
 
     public static class BranchError
     {
-        public static Error NotFound
-        {
-            get
-            {
-                return Error.Create("Branch.NotFound",
-                    "The branch with the specified identifier was not found.");
-            }
-        }
+        public static Error NotFound =>
+            Error.Create("Branch.NotFound",
+                "The branch with the specified identifier was not found.");
     }
 
     public static class CardError

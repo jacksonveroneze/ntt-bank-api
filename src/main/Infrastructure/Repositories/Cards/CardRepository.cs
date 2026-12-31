@@ -10,7 +10,8 @@ using NttBankApi.Infrastructure.Context;
 namespace NttBankApi.Infrastructure.Repositories.Cards;
 
 public sealed class CardRepository(
-    IEfCoreRepository<Card, DefaultDbContext> efRepository) : ICardRepository
+    IEfCoreRepository<Card, DefaultDbContext> efRepository) 
+    : ICardRepository
 {
     public Task<Card?> GetByIdAsync(
         int id,
@@ -26,17 +27,13 @@ public sealed class CardRepository(
     {
         ArgumentNullException.ThrowIfNull(filter);
 
-        PaginationParameters pagination = filter.Pagination
-            ?? throw new ArgumentException(
-                "Pagination is required.", nameof(filter));
-
         Expression<Func<Card, bool>> expression =
             CardPagedFilterBuilder.Create(filter).Build();
 
         return efRepository.GetPagedAsync(
-            pagination,
+            filter.Pagination!,
             expression,
-            card => card.Id,
+            account => account.Id,
             cancellationToken);
     }
 }

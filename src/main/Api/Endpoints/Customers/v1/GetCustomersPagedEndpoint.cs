@@ -37,17 +37,9 @@ internal static class GetCustomersPagedEndpoint
                     var output = await useCase.ExecuteAsync(
                         input, cancellationToken);
 
-                    if (output.IsFailure)
-                    {
-                        return output.ToIResult();
-                    }
-
-                    var response = mapper.Map<GetCustomersPagedResponse,
-                        GetCustomersPagedRestResponse>(output.Value!);
-
-                    return Results.Ok(response);
+                    return output.ToIResult();
                 })
-                .Produces<GetCustomersPagedRestResponse>()
+                .Produces<GetCustomersPagedResponse>()
                 .AddDefaultResponseEndpoints()
                 .RequireAuthorization(AuthorizationPolicies.CustomersRead);
 

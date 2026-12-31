@@ -1,6 +1,6 @@
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata.Builders;
-using NttBankApi.Domain.Transactions;
+using NttBankApi.Domain.Cards;
 
 namespace NttBankApi.Infrastructure.Context.Configurations;
 
