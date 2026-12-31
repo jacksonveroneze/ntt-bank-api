@@ -4,29 +4,44 @@ namespace NttBankApi.Domain.Cards;
 
 public sealed class Card
 {
-    public string Id { get; }
+    public int Id { get; }
 
-    public string? AccountId { get; }
+    public int? CustomerId { get; }
+
+    public int? AccountId { get; }
 
     public string? CardType { get; }
 
-    public DateTimeOffset? ExpirationDate { get; }
+    public DateOnly? IssueDate { get; }
+
+    public DateOnly? ExpiryDate { get; }
+
+    public decimal? CreditLimit { get; }
+
+    public string? Status { get; }
 
     private Card(
-        string id, string? accountId,
-        string? cardType, DateTimeOffset? expirationDate)
+        int id, int? customerId, int? accountId, string? cardType,
+        DateOnly? issueDate, DateOnly? expiryDate,
+        decimal? creditLimit, string? status)
     {
         Id = id;
+        CustomerId = customerId;
         AccountId = accountId;
         CardType = cardType;
-        ExpirationDate = expirationDate;
+        IssueDate = issueDate;
+        ExpiryDate = expiryDate;
+        CreditLimit = creditLimit;
+        Status = status;
     }
 
     public static Result<Card> Create(
-        string id, string? accountId,
-        string? cardType, DateTimeOffset? expirationDate)
+        int id, int? customerId, int? accountId, string? cardType,
+        DateOnly? issueDate, DateOnly? expiryDate,
+        decimal? creditLimit, string? status)
     {
         return Result<Card>.WithSuccess(
-            new Card(id, accountId, cardType, expirationDate));
+            new Card(id, customerId, accountId, cardType,
+                issueDate, expiryDate, creditLimit, status));
     }
 }
