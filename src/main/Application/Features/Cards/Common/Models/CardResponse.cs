@@ -1,7 +1,11 @@
 namespace NttBankApi.Application.Features.Cards.Common.Models;
 
 public sealed record CardResponse(
-    string Id,
-    string? AccountId,
+    int Id,
+    int? CustomerId,
+    int? AccountId,
     string? CardType,
-    DateTimeOffset? ExpirationDate);
+    DateOnly? IssueDate,
+    DateOnly? ExpiryDate,
+    decimal? CreditLimit,
+    string? Status);

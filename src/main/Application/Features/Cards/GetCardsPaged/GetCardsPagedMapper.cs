@@ -11,9 +11,8 @@ public sealed class GetCardsPagedMapper : IRegister
     {
         ArgumentNullException.ThrowIfNull(config);
 
-        // AccountIds é preenchido pelo use case, a partir das contas do cliente
         config.NewConfig<GetCardsPagedRequest, CardPagedFilter>()
-            .Ignore(dest => dest.AccountIds)
+            .Map(dest => dest.CustomerId, src => src.CustomerId)
             .Map(dest => dest.Pagination, src => src);
 
         // Page/PageSize garantidos pelo Validator (NotNull); sem `!` (CONV-003)

@@ -11,7 +11,6 @@ using Microsoft.AspNetCore.TestHost;
 using Microsoft.Extensions.DependencyInjection;
 using Moq;
 using NttBankApi.ApiTests.Support;
-using NttBankApi.Domain.Accounts;
 using NttBankApi.Domain.Cards;
 using NttBankApi.Domain.Customers;
 using NttBankApi.Domain.Errors;
@@ -28,20 +27,15 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
 
     private const int CustomerId = 1;
 
-    private const int AccountOwner = 1;
+    private const int AccountId = 7;
 
     private const string Path = "/v1/customers/1/cards";
 
     private readonly List<Customer> _customers = [];
 
-    private readonly List<Account> _accounts = [];
-
     private readonly List<Card> _cards = [];
 
     private readonly Mock<IEfCoreRepository<Customer, DefaultDbContext>> _customerStore =
-        new(MockBehavior.Strict);
-
-    private readonly Mock<IEfCoreRepository<Account, DefaultDbContext>> _accountStore =
         new(MockBehavior.Strict);
 
     private readonly Mock<IEfCoreRepository<Card, DefaultDbContext>> _cardStore =
@@ -65,7 +59,6 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
             builder.ConfigureTestServices(services =>
             {
                 services.AddSingleton(_customerStore.Object);
-                services.AddSingleton(_accountStore.Object);
                 services.AddSingleton(_cardStore.Object);
             });
         });
@@ -77,28 +70,29 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
         _baseFactory.Dispose();
     }
 
-    // CA-01
+    // CA-02
     [Fact]
-    public async Task GetCards_Ca01CardsInTwoAccounts_ReturnsFirstPageOrderedByIdAsync()
+    public async Task GetCards_Ca02CustomerCards_ReturnsAllColumnsOrderedByNumericIdAsync()
     {
         // Arrange
-        _accounts.Add(NewAccount(1, AccountOwner));
-        _accounts.Add(NewAccount(2, AccountOwner));
-        _cards.Add(NewCard("CARD-3", "1"));
-        _cards.Add(NewCard("CARD-1", "2"));
-        _cards.Add(NewCard("CARD-2", "1"));
+        _cards.Add(NewCard(10, CustomerId));
+        _cards.Add(NewCard(2, CustomerId));
+        _cards.Add(NewCard(3, CustomerId));
 
         // Act
         using JsonDocument body = await GetJsonAsync(Path);
 
         // Assert
-        Ids(body).ShouldBe(["CARD-1", "CARD-2", "CARD-3"]);
+        Ids(body).ShouldBe([2, 3, 10]);
 
         JsonElement first = body.RootElement.GetProperty("data")[0];
-        first.GetProperty("accountId").GetString().ShouldBe("2");
+        first.GetProperty("customerId").GetInt32().ShouldBe(CustomerId);
+        first.GetProperty("accountId").GetInt32().ShouldBe(AccountId);
         first.GetProperty("cardType").GetString().ShouldBe("debit");
-        first.GetProperty("expirationDate").GetDateTimeOffset()
-            .ShouldBe(DateTimeOffset.UnixEpoch);
+        first.GetProperty("issueDate").GetString().ShouldBe("2020-01-31");
+        first.GetProperty("expiryDate").GetString().ShouldBe("2030-01-31");
+        first.GetProperty("creditLimit").GetDecimal().ShouldBe(1234.56m);
+        first.GetProperty("status").GetString().ShouldBe("active");
 
         JsonElement pagination = body.RootElement.GetProperty("pagination");
         pagination.GetProperty("page").GetInt32().ShouldBe(1);
@@ -106,53 +100,47 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
         pagination.GetProperty("totalElements").GetInt32().ShouldBe(3);
     }
 
-    // CA-01
+    // CA-05
     [Fact]
-    public async Task GetCards_Ca01SecondPage_ReturnsRequestedSliceAsync()
+    public async Task GetCards_Ca05SecondPage_ReturnsRequestedSliceAsync()
     {
         // Arrange
-        _accounts.Add(NewAccount(1, AccountOwner));
-        _cards.Add(NewCard("CARD-2", "1"));
-        _cards.Add(NewCard("CARD-1", "1"));
+        _cards.Add(NewCard(2, CustomerId));
+        _cards.Add(NewCard(1, CustomerId));
 
         // Act
         using JsonDocument body = await GetJsonAsync(
             $"{Path}?page=2&pageSize=1&orderBy=id&order=Ascending");
 
         // Assert
-        Ids(body).ShouldBe(["CARD-2"]);
+        Ids(body).ShouldBe([2]);
         body.RootElement.GetProperty("pagination")
             .GetProperty("totalElements").GetInt32().ShouldBe(2);
     }
 
-    // CA-02
+    // CA-03
     [Fact]
-    public async Task GetCards_Ca02OtherCustomerAndOrphanCards_AreNotReturnedAsync()
+    public async Task GetCards_Ca03OtherCustomerAndOrphanCards_AreNotReturnedAsync()
     {
         // Arrange
-        _accounts.Add(NewAccount(1, AccountOwner));
-        _accounts.Add(NewAccount(9, 9));
-        _cards.Add(NewCard("CARD-1", "1"));
-        _cards.Add(NewCard("CARD-2", "9"));
-        _cards.Add(NewCard("CARD-3", null));
+        _cards.Add(NewCard(1, CustomerId));
+        _cards.Add(NewCard(2, 9));
+        _cards.Add(NewCard(3, null));
 
         // Act
         using JsonDocument body = await GetJsonAsync(Path);
 
         // Assert
-        Ids(body).ShouldBe(["CARD-1"]);
+        Ids(body).ShouldBe([1]);
     }
 
     // CA-03
-    [Theory]
-    [InlineData(9)]
-    [InlineData(AccountOwner)]
-    public async Task GetCards_Ca03NoAccountOrNoCard_ReturnsEmptyDataAsync(int accountOwner)
+    [Fact]
+    public async Task GetCards_Ca03CustomerWithoutCards_ReturnsEmptyDataAsync()
     {
         // Arrange
-        _accounts.Add(NewAccount(1, accountOwner));
-        _cards.Add(NewCard("CARD-1", "8"));
-        _cards.Add(NewCard("CARD-2", null));
+        _cards.Add(NewCard(1, 9));
+        _cards.Add(NewCard(2, null));
 
         // Act
         using JsonDocument body = await GetJsonAsync(Path);
@@ -161,13 +149,13 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
         Ids(body).ShouldBeEmpty();
     }
 
-    // CA-04
+    // CA-05
     [Theory]
     [InlineData(Path + "?pageSize=101")]
     [InlineData(Path + "?page=-1")]
     [InlineData(Path + "?orderBy=accountId")]
     [InlineData(Path + "?order=Descending")]
-    public async Task GetCards_Ca04InvalidInput_ReturnsValidationProblemAsync(string path)
+    public async Task GetCards_Ca05InvalidInput_ReturnsValidationProblemAsync(string path)
     {
         // Arrange
         using HttpClient client = CreateClient(ReadScope);
@@ -184,15 +172,14 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
         body.RootElement.GetProperty("errors").EnumerateObject().ShouldHaveSingleItem();
 
         _customerStore.Invocations.ShouldBeEmpty();
-        _accountStore.Invocations.ShouldBeEmpty();
         _cardStore.Invocations.ShouldBeEmpty();
     }
 
-    // CA-08
+    // CA-05
     [Theory]
     [InlineData("/v1/customers/%20/cards")]
     [InlineData("/v1/customers/abc/cards")]
-    public async Task GetCards_Ca08NonNumericId_ReturnsNotFoundAsync(string path)
+    public async Task GetCards_Ca05NonNumericId_ReturnsNotFoundAsync(string path)
     {
         // Arrange
         using HttpClient client = CreateClient(ReadScope);
@@ -224,13 +211,13 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
             .ShouldContain(DomainErrors.CustomerError.NotFound.Message);
     }
 
-    // CA-06
+    // CA-04
     [Fact]
-    public async Task GetCards_Ca06CardWithoutOptionalFields_OmitsThemAsync()
+    public async Task GetCards_Ca04CardWithoutOptionalFields_OmitsThemAsync()
     {
         // Arrange
-        _accounts.Add(NewAccount(1, AccountOwner));
-        _cards.Add(Card.Create("CARD-1", "1", null, null).Value!);
+        _cards.Add(Card.Create(
+            1, CustomerId, null, null, null, null, null, null).Value!);
 
         // Act
         using JsonDocument body = await GetJsonAsync(Path);
@@ -238,14 +225,14 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
         // Assert
         body.RootElement.GetProperty("data")[0].EnumerateObject()
             .Select(property => property.Name)
-            .ShouldBe(["id", "accountId"]);
+            .ShouldBe(["id", "customerId"]);
     }
 
-    // CA-07
+    // CA-05
     [Theory]
     [InlineData(null, HttpStatusCode.Unauthorized)]
     [InlineData("accounts.read", HttpStatusCode.Forbidden)]
-    public async Task GetCards_Ca07NoPermission_IsRejectedAsync(
+    public async Task GetCards_Ca05NoPermission_IsRejectedAsync(
         string? scope, HttpStatusCode expected)
     {
         // Arrange
@@ -269,18 +256,15 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
         return WithId(customer, id);
     }
 
-    private static Account NewAccount(int id, int customerId)
+    private static Card NewCard(int id, int? customerId)
     {
-        return WithId(
-            Account.Create(customerId, null, null, null, null, null).Value!, id);
+        return Card.Create(
+            id, customerId, AccountId, "debit",
+            new DateOnly(2020, 1, 31), new DateOnly(2030, 1, 31),
+            1234.56m, "active").Value!;
     }
 
-    private static Card NewCard(string id, string? accountId)
-    {
-        return Card.Create(id, accountId, "debit", DateTimeOffset.UnixEpoch).Value!;
-    }
-
-    // o id de Customer e Account vem do banco: não há como informá-lo pela factory
+    // o id de Customer vem do banco: não há como informá-lo pela factory
     private static TEntity WithId<TEntity, TKey>(TEntity entity, TKey id)
     {
         FieldInfo field = typeof(TEntity)
@@ -293,11 +277,11 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
         return entity;
     }
 
-    private static List<string?> Ids(JsonDocument body)
+    private static List<int> Ids(JsonDocument body)
     {
         return body.RootElement.GetProperty("data")
             .EnumerateArray()
-            .Select(item => item.GetProperty("id").GetString())
+            .Select(item => item.GetProperty("id").GetInt32())
             .ToList();
     }
 
@@ -310,28 +294,21 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
             .ReturnsAsync((Expression<Func<Customer, bool>> expression, CancellationToken _) =>
                 _customers.SingleOrDefault(expression.Compile()));
 
-        _accountStore
-            .Setup(store => store.GetAllAsync(
-                It.IsAny<Expression<Func<Account, bool>>>(),
-                It.IsAny<CancellationToken>()))
-            .ReturnsAsync((Expression<Func<Account, bool>> expression, CancellationToken _) =>
-                _accounts.Where(expression.Compile()).ToList());
-
         _cardStore
             .Setup(store => store.GetPagedAsync(
                 It.IsAny<PaginationParameters>(),
                 It.IsAny<Expression<Func<Card, bool>>>(),
-                It.IsAny<Expression<Func<Card, string>>>(),
+                It.IsAny<Expression<Func<Card, int>>>(),
                 It.IsAny<CancellationToken>()))
             .ReturnsAsync((
                 PaginationParameters pagination,
                 Expression<Func<Card, bool>> expression,
-                Expression<Func<Card, string>> order,
+                Expression<Func<Card, int>> order,
                 CancellationToken _) =>
             {
                 Card[] matches = _cards
                     .Where(expression.Compile())
-                    .OrderBy(order.Compile(), StringComparer.Ordinal)
+                    .OrderBy(order.Compile())
                     .ToArray();
 
                 return matches

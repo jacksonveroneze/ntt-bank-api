@@ -10,10 +10,6 @@ public interface IAccountRepository
         int id,
         CancellationToken cancellationToken);
 
-    Task<IReadOnlyCollection<int>> GetIdsByCustomerIdAsync(
-        int customerId,
-        CancellationToken cancellationToken);
-
     Task<Page<Account>> GetPagedAsync(
         AccountPagedFilter filter,
         CancellationToken cancellationToken);

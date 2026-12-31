@@ -7,3 +7,9 @@
 - source_plan: `_bmad-output/plan-align-accounts-schema.md`
   summary: Testes de API falham de forma intermitente porque `AddMapper` altera o `TypeAdapterConfig.GlobalSettings` compartilhado entre hosts paralelos.
   evidence: "`TypeAdapter.Adapt was already called` em `MapperExtensions.AddMapper`; reproduzido em repetições no commit base `df40fe5`, portanto anterior a esta mudança."
+- source_plan: `_bmad-output/plan-align-cards-schema.md`
+  summary: A falta de restrição por cliente (CONV-056) na consulta de cartões agora expõe também limite de crédito e status a quem tem `cards.read` (high).
+  evidence: "`GetCardsPagedUseCase` só verifica se o cliente existe, e `CardResponse` passou a ter `CreditLimit` e `Status`; a restrição ficou fora do plano."
+- source_plan: `_bmad-output/plan-align-cards-schema.md`
+  summary: Os ApiTests continuam falhando de forma intermitente, então "testes verdes" (CA-06, CONST-009) não se garante em uma execução (medium).
+  evidence: O commit base `a556c5f` falhou em 4 de 16 execuções; a branch, em 2 de 6. Causa provável é o `AddMapper` já registrado acima, não reconfirmada nesta mudança.

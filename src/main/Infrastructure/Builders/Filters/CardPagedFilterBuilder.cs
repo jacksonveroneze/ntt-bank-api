@@ -17,11 +17,8 @@ public sealed class CardPagedFilterBuilder(
     {
         FilterBuilder<Card> builder = new();
 
-        // sempre aplicado: cliente sem conta não pode virar "sem filtro"
-        IReadOnlyCollection<string> accountIds = filter.AccountIds ?? [];
-
-        builder.And(card => card.AccountId != null
-            && accountIds.Contains(card.AccountId));
+        // sempre aplicado: a consulta nunca pode ficar sem o cliente
+        builder.And(card => card.CustomerId == filter.CustomerId);
 
         return builder.Build();
     }
