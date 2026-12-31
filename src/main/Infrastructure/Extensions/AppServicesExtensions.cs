@@ -4,15 +4,18 @@ using Microsoft.Extensions.DependencyInjection;
 using NttBankApi.Application.Abstractions.Repositories.Accounts;
 using NttBankApi.Application.Abstractions.Repositories.Cards;
 using NttBankApi.Application.Abstractions.Repositories.Customers;
+using NttBankApi.Application.Abstractions.Repositories.Transactions;
 using NttBankApi.Application.Features.Accounts.GetAccountById;
 using NttBankApi.Application.Features.Accounts.GetAccountsPaged;
 using NttBankApi.Application.Features.Cards.GetCardsPaged;
 using NttBankApi.Application.Features.Customers.DeleteCustomerById;
 using NttBankApi.Application.Features.Customers.GetCustomerById;
 using NttBankApi.Application.Features.Customers.GetCustomersPaged;
+using NttBankApi.Application.Features.Transactions.GetTransactionsPaged;
 using NttBankApi.Infrastructure.Repositories.Accounts;
 using NttBankApi.Infrastructure.Repositories.Cards;
 using NttBankApi.Infrastructure.Repositories.Customers;
+using NttBankApi.Infrastructure.Repositories.Transactions;
 
 namespace NttBankApi.Infrastructure.Extensions;
 
@@ -39,6 +42,10 @@ public static class AppServicesExtensions
         services.AddScoped<ICardRepository, CardRepository>();
         services.AddScoped<IGetCardsPagedUseCase, GetCardsPagedUseCase>();
         services.AddScoped<IValidator<GetCardsPagedRequest>, GetCardsPagedValidator>();
+
+        services.AddScoped<IAccountTransactionsRepository, AccountTransactionsRepository>();
+        services.AddScoped<IGetTransactionsPagedUseCase, GetTransactionsPagedUseCase>();
+        services.AddScoped<IValidator<GetTransactionsPagedRequest>, GetTransactionsPagedValidator>();
 
         #endregion
 
