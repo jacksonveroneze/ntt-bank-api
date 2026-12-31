@@ -8,8 +8,6 @@ public sealed class GetAccountsPagedValidator : AbstractValidator<GetAccountsPag
 {
     private const int MaxPageSize = 100;
 
-    private const int AccountTypeMaxLength = 30;
-
     private static readonly string[] AllowedOrderBy =
     [
         nameof(AccountResponse.Id),
@@ -32,15 +30,5 @@ public sealed class GetAccountsPagedValidator : AbstractValidator<GetAccountsPag
         // a lib de paginação só ordena crescente
         RuleFor(request => request.Order)
             .Equal(SortDirection.Ascending);
-
-        RuleFor(request => request.CustomerId)
-            .GreaterThan(0)
-            .When(request => request.CustomerId is not null);
-
-        // filtro em branco não pode virar "sem filtro"
-        RuleFor(request => request.AccountType)
-            .NotEmpty()
-            .MaximumLength(AccountTypeMaxLength)
-            .When(request => request.AccountType is not null);
     }
 }

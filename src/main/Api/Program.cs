@@ -1,6 +1,5 @@
 using CorrelationId;
 using NttBankApi.Api.Endpoints.Accounts.v1;
-using NttBankApi.Api.Endpoints.Accounts.v1.Models;
 using NttBankApi.Api.Endpoints.Customers.v1;
 using NttBankApi.Api.Endpoints.Customers.v1.Models;
 using NttBankApi.Infrastructure.Configurations;
