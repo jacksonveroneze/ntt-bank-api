@@ -11,6 +11,18 @@ public static class DomainErrors
                 "The account with the specified identifier was not found.");
     }
 
+    public static class BranchError
+    {
+        public static Error NotFound
+        {
+            get
+            {
+                return Error.Create("Branch.NotFound",
+                    "The branch with the specified identifier was not found.");
+            }
+        }
+    }
+
     public static class CardError
     {
         public static Error NotFound =>
