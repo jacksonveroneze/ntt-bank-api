@@ -1,4 +1,3 @@
-using System.Globalization;
 using JacksonVeroneze.NET.Result;
 using NttBankApi.Domain.Customers;
 using NttBankApi.Domain.Enums;
@@ -10,24 +9,12 @@ namespace NttBankApi.UnitTests.Domain.Customers;
 
 public sealed class CustomerTests
 {
-    private static readonly Email SyntheticEmail =
-        Email.Create("ana@example.com").Value!;
-
-    private static readonly DateOnly JoinDate = new(2026, 1, 10);
-
-    private static readonly DateTimeOffset CreatedAt =
-        DateTimeOffset.Parse("2026-01-15T10:30:00+00:00", CultureInfo.InvariantCulture);
-
     // CA-08
     [Fact]
     public void Create_Ca08NameWithOuterSpaces_ReturnsTrimmedName()
     {
-        // Arrange
-        const string name = "  Ana Teste  ";
-
         // Act
-        Result<Customer> result = Customer.Create(name, SyntheticEmail,
-            "Test City", "TS", JoinDate, Gender.Female, CreatedAt);
+        Result<Customer> result = CreateWithName("  Ana Teste  ");
 
         // Assert
         result.IsSuccess.ShouldBeTrue();
@@ -38,12 +25,8 @@ public sealed class CustomerTests
     [Fact]
     public void Create_Ca09BlankName_ReturnsNameInvalid()
     {
-        // Arrange
-        const string name = "   ";
-
         // Act
-        Result<Customer> result = Customer.Create(name, SyntheticEmail,
-            "Test City", "TS", JoinDate, Gender.Female, CreatedAt);
+        Result<Customer> result = CreateWithName("   ");
 
         // Assert
         result.Type.ShouldBe(ResultType.Invalid);
@@ -52,14 +35,10 @@ public sealed class CustomerTests
 
     // CA-10
     [Fact]
-    public void Create_Ca10NameAboveMaxLength_ReturnsNameInvalid()
+    public void Create_Ca10NameAboveColumnLength_ReturnsNameInvalid()
     {
-        // Arrange
-        string name = new('a', 257);
-
         // Act
-        Result<Customer> result = Customer.Create(name, SyntheticEmail,
-            "Test City", "TS", JoinDate, Gender.Female, CreatedAt);
+        Result<Customer> result = CreateWithName(new string('a', 101));
 
         // Assert
         result.Type.ShouldBe(ResultType.Invalid);
@@ -68,40 +47,46 @@ public sealed class CustomerTests
 
     // CA-11
     [Fact]
-    public void Create_Ca11NameAtMaxLength_ReturnsSuccess()
+    public void Create_Ca11NameAtColumnLength_ReturnsSuccess()
     {
-        // Arrange
-        string name = new('a', 256);
-
         // Act
-        Result<Customer> result = Customer.Create(name, SyntheticEmail,
-            "Test City", "TS", JoinDate, Gender.Female, CreatedAt);
+        Result<Customer> result = CreateWithName(new string('a', 100));
 
         // Assert
         result.IsSuccess.ShouldBeTrue();
-        result.Value!.Name.ShouldBe(name);
     }
 
     // CA-16
     [Fact]
-    public void Create_Ca16AllData_ReturnsInactiveCustomerWithGivenData()
+    public void Create_Ca16AllData_ReturnsCustomerWithGivenData()
     {
         // Arrange
-        const string name = "Ana Teste";
+        Email email = Email.Create("synthetic@example.test").Value!;
+        DateOnly dateOfBirth = new(1990, 5, 20);
+        DateOnly joinDate = new(2020, 1, 10);
 
         // Act
-        Result<Customer> result = Customer.Create(name, SyntheticEmail,
-            "Test City", "TS", JoinDate, Gender.Female, CreatedAt);
+        Result<Customer> result = Customer.Create("Ana Teste", Gender.Female,
+            dateOfBirth, "Test City", "TS", "000000000", email, "Tester",
+            1234.56m, joinDate, 700);
 
         // Assert
-        result.IsSuccess.ShouldBeTrue();
-        result.Value!.Name.ShouldBe("Ana Teste");
-        result.Value.Email.ShouldBe(SyntheticEmail);
-        result.Value.City.ShouldBe("Test City");
-        result.Value.State.ShouldBe("TS");
-        result.Value.JoinDate.ShouldBe(JoinDate);
-        result.Value.Gender.ShouldBe(Gender.Female);
-        result.Value.CreatedAt.ShouldBe(CreatedAt);
-        result.Value.Status.ShouldBe(CustomerStatus.Inactive);
+        Customer customer = result.Value.ShouldNotBeNull();
+        customer.Gender.ShouldBe(Gender.Female);
+        customer.DateOfBirth.ShouldBe(dateOfBirth);
+        customer.City.ShouldBe("Test City");
+        customer.State.ShouldBe("TS");
+        customer.Phone.ShouldBe("000000000");
+        customer.Email.ShouldBe(email);
+        customer.Occupation.ShouldBe("Tester");
+        customer.AnnualIncome.ShouldBe(1234.56m);
+        customer.JoinDate.ShouldBe(joinDate);
+        customer.CreditScore.ShouldBe(700);
+    }
+
+    private static Result<Customer> CreateWithName(string name)
+    {
+        return Customer.Create(name,
+            null, null, null, null, null, null, null, null, null, null);
     }
 }

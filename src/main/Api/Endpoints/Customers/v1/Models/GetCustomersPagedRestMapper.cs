@@ -18,8 +18,7 @@ public sealed class GetCustomersPagedRestMapper : IRegister
             .Map(dest => dest.PageSize, src => src.PageSize)
             .Map(dest => dest.OrderBy, src => src.OrderBy)
             .Map(dest => dest.Order, src => src.Order)
-            .Map(dest => dest.Gender, src => src.Gender)
-            .Map(dest => dest.Status, src => src.Status);
+            .Map(dest => dest.Gender, src => src.Gender);
 
         // tipos aninhados mapeados para si mesmos, exigidos por RequireExplicitMapping
         config.NewConfig<CustomerResponse, CustomerResponse>();

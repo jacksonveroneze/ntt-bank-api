@@ -6,49 +6,60 @@ namespace NttBankApi.Domain.Customers;
 
 public sealed class Customer
 {
-    private const int NameMaxLength = 256;
+    private const int NameMaxLength = 100;
 
     private static readonly Error NameInvalid =
         Error.Create("Customer.NameInvalid",
-            "Name is required and must have at most 256 characters.");
+            "Name is required and must have at most 100 characters.");
 
-    public string Id { get; } = string.Empty;
+    public int Id { get; }
 
-    public string Name { get; }
+    public string? Name { get; }
 
-    public Email Email { get; }
+    public Gender? Gender { get; }
 
-    public string City { get; }
+    public DateOnly? DateOfBirth { get; }
 
-    public string State { get; }
+    public string? City { get; }
 
-    public DateOnly JoinDate { get; }
+    public string? State { get; }
 
-    public DateTimeOffset CreatedAt { get; }
+    public string? Phone { get; }
 
-    public Gender Gender { get; }
+    public Email? Email { get; }
 
-    public CustomerStatus Status { get; }
+    public string? Occupation { get; }
+
+    public decimal? AnnualIncome { get; }
+
+    public DateOnly? JoinDate { get; }
+
+    public int? CreditScore { get; }
 
     private Customer(
-        string name, Email email,
-        string city, string state, DateOnly joinDate,
-        DateTimeOffset createdAt, Gender gender, CustomerStatus status)
+        string? name, Gender? gender, DateOnly? dateOfBirth,
+        string? city, string? state, string? phone, Email? email,
+        string? occupation, decimal? annualIncome,
+        DateOnly? joinDate, int? creditScore)
     {
         Name = name;
-        Email = email;
+        Gender = gender;
+        DateOfBirth = dateOfBirth;
         City = city;
         State = state;
+        Phone = phone;
+        Email = email;
+        Occupation = occupation;
+        AnnualIncome = annualIncome;
         JoinDate = joinDate;
-        CreatedAt = createdAt;
-        Gender = gender;
-        Status = status;
+        CreditScore = creditScore;
     }
 
     public static Result<Customer> Create(
-        string name, Email email,
-        string city, string state, DateOnly joinDate,
-        Gender gender, DateTimeOffset createdAt)
+        string name, Gender? gender, DateOnly? dateOfBirth,
+        string? city, string? state, string? phone, Email? email,
+        string? occupation, decimal? annualIncome,
+        DateOnly? joinDate, int? creditScore)
     {
         var sanitizedName = name.Trim();
 
@@ -58,8 +69,9 @@ public sealed class Customer
         }
 
         return Result<Customer>.WithSuccess(
-            new Customer(sanitizedName, email,
-                city, state, joinDate,
-                createdAt, gender, CustomerStatus.Inactive));
+            new Customer(sanitizedName, gender, dateOfBirth,
+                city, state, phone, email,
+                occupation, annualIncome,
+                joinDate, creditScore));
     }
 }

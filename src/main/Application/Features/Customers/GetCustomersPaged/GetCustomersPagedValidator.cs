@@ -1,4 +1,5 @@
 using FluentValidation;
+using JacksonVeroneze.NET.Pagination.Enums;
 using NttBankApi.Application.Features.Customers.Common.Models;
 
 namespace NttBankApi.Application.Features.Customers.GetCustomersPaged;
@@ -10,8 +11,6 @@ public sealed class GetCustomersPagedValidator : AbstractValidator<GetCustomersP
     private static readonly string[] AllowedOrderBy =
     [
         nameof(CustomerResponse.Id),
-        nameof(CustomerResponse.Name),
-        nameof(CustomerResponse.CreatedAt),
     ];
 
     public GetCustomersPagedValidator()
@@ -28,13 +27,11 @@ public sealed class GetCustomersPagedValidator : AbstractValidator<GetCustomersP
             .Must(orderBy => AllowedOrderBy.Contains(
                 orderBy, StringComparer.OrdinalIgnoreCase));
 
+        // a lib de paginação só ordena crescente
         RuleFor(request => request.Order)
-            .IsInEnum();
+            .Equal(SortDirection.Ascending);
 
         RuleFor(request => request.Gender)
-            .IsInEnum();
-
-        RuleFor(request => request.Status)
             .IsInEnum();
     }
 }

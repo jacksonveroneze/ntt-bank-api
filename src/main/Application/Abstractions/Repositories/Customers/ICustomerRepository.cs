@@ -7,7 +7,7 @@ namespace NttBankApi.Application.Abstractions.Repositories.Customers;
 public interface ICustomerRepository
 {
     Task<Customer?> GetByIdAsync(
-        string id,
+        int id,
         CancellationToken cancellationToken);
 
     Task<Page<Customer>> GetPagedAsync(

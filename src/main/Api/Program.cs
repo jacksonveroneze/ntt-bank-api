@@ -25,7 +25,8 @@ builder.Services
     .AddCultureConfiguration()
     .AddMapper(
         new GetCustomersPagedRestMapper(),
-        new GetAccountsPagedRestMapper())
+        new GetAccountsPagedRestMapper(),
+        new GetCardsPagedRestMapper())
     .AddDatabase(appConfiguration, builder.Environment)
     .AddApplicationServices()
     .AddOpenTelemetry(appConfiguration)

@@ -13,12 +13,16 @@ public sealed class CustomerResponseMapper : IRegister
         config.NewConfig<Customer, CustomerResponse>()
             .Map(dest => dest.Id, src => src.Id)
             .Map(dest => dest.Name, src => src.Name)
-            .Map(dest => dest.Email, src => src.Email.Value)
+            .Map(dest => dest.Gender, src => src.Gender)
+            .Map(dest => dest.DateOfBirth, src => src.DateOfBirth)
             .Map(dest => dest.City, src => src.City)
             .Map(dest => dest.State, src => src.State)
+            .Map(dest => dest.Phone, src => src.Phone)
+            .Map(dest => dest.Email,
+                src => src.Email == null ? null : src.Email.Value)
+            .Map(dest => dest.Occupation, src => src.Occupation)
+            .Map(dest => dest.AnnualIncome, src => src.AnnualIncome)
             .Map(dest => dest.JoinDate, src => src.JoinDate)
-            .Map(dest => dest.CreatedAt, src => src.CreatedAt)
-            .Map(dest => dest.Gender, src => src.Gender)
-            .Map(dest => dest.Status, src => src.Status);
+            .Map(dest => dest.CreditScore, src => src.CreditScore);
     }
 }

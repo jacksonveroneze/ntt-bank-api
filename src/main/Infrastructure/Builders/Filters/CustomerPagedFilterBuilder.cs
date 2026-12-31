@@ -22,11 +22,6 @@ public sealed class CustomerPagedFilterBuilder(
             builder.And(conf => conf.Gender == filter.Gender);
         }
 
-        if (filter.Status is not null)
-        {
-            builder.And(conf => conf.Status == filter.Status);
-        }
-
         return builder.Build();
     }
 }
