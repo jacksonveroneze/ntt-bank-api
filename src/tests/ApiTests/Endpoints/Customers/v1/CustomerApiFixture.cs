@@ -1,7 +1,5 @@
 using System.Linq.Expressions;
 using System.Net.Http.Headers;
-using System.Reflection;
-using System.Runtime.CompilerServices;
 using System.Text.Json;
 using JacksonVeroneze.NET.EntityFramework.Interfaces;
 using JacksonVeroneze.NET.Pagination.Offset;
@@ -55,21 +53,27 @@ internal sealed class CustomerApiFixture : IDisposable
 
     public static Customer FullCustomer(int id, Gender gender)
     {
-        Customer customer = Customer.Create("Cliente Teste", gender,
-            new DateOnly(1990, 5, 20), "Test City", "TS", "000000000",
-            Email.Create("synthetic@example.test").Value, "Tester", 1234.56m,
-            new DateOnly(2020, 1, 10), 700).Value.ShouldNotBeNull();
-
-        return WithId(customer, id);
+        return new Customer
+        {
+            Id = id,
+            Name = "Cliente Teste",
+            Gender = gender,
+            DateOfBirth = new DateOnly(1990, 5, 20),
+            City = "Test City",
+            State = "TS",
+            Phone = "000000000",
+            Email = Email.Create("synthetic@example.test").Value,
+            Occupation = "Tester",
+            AnnualIncome = 1234.56m,
+            JoinDate = new DateOnly(2020, 1, 10),
+            CreditScore = 700,
+        };
     }
 
-    // simula a linha do banco que só tem a chave: o EF não passa por Create
+    // simula a linha do banco que só tem a chave
     public static Customer EmptyCustomer(int id)
     {
-        Customer customer = (Customer)RuntimeHelpers
-            .GetUninitializedObject(typeof(Customer));
-
-        return WithId(customer, id);
+        return new Customer { Id = id };
     }
 
     public Task<HttpResponseMessage> GetAsync(string path)
@@ -105,18 +109,6 @@ internal sealed class CustomerApiFixture : IDisposable
     {
         _factory.Dispose();
         _baseFactory.Dispose();
-    }
-
-    private static Customer WithId(Customer customer, int id)
-    {
-        FieldInfo field = typeof(Customer)
-            .GetField("<Id>k__BackingField",
-                BindingFlags.Instance | BindingFlags.NonPublic)
-            .ShouldNotBeNull();
-
-        field.SetValue(customer, id);
-
-        return customer;
     }
 
     private void SetupStore()

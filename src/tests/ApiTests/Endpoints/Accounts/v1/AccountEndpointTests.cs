@@ -1,7 +1,6 @@
 using System.Linq.Expressions;
 using System.Net;
 using System.Net.Http.Headers;
-using System.Reflection;
 using System.Text.Json;
 using JacksonVeroneze.NET.EntityFramework.Interfaces;
 using Microsoft.AspNetCore.Mvc.Testing;
@@ -95,8 +94,7 @@ public sealed class AccountEndpointTests : IDisposable
     public async Task GetById_Ca07OnlyId_OmitsEmptyFieldsAsync()
     {
         // Arrange
-        _accounts.Add(WithId(
-            Account.Create(null, null, null, null, null, null).Value!, 2));
+        _accounts.Add(new Account { Id = 2 });
 
         // Act
         using JsonDocument body = await GetJsonAsync("/v1/accounts/2");
@@ -128,24 +126,16 @@ public sealed class AccountEndpointTests : IDisposable
 
     private static Account FullAccount(int id, int customerId, string accountType)
     {
-        Account account = Account.Create(
-            customerId, 3, accountType, 10.50m,
-            new DateOnly(2020, 1, 31), "active").Value!;
-
-        return WithId(account, id);
-    }
-
-    // o id vem do banco: não há como informá-lo pela factory
-    private static Account WithId(Account account, int id)
-    {
-        FieldInfo field = typeof(Account)
-            .GetField("<Id>k__BackingField",
-                BindingFlags.Instance | BindingFlags.NonPublic)
-            .ShouldNotBeNull();
-
-        field.SetValue(account, id);
-
-        return account;
+        return new Account
+        {
+            Id = id,
+            CustomerId = customerId,
+            BranchId = 3,
+            AccountType = accountType,
+            Balance = 10.50m,
+            OpenDate = new DateOnly(2020, 1, 31),
+            Status = "active",
+        };
     }
 
     private void SetupStore()

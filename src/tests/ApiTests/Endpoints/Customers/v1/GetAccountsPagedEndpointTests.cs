@@ -1,7 +1,6 @@
 using System.Linq.Expressions;
 using System.Net;
 using System.Net.Http.Headers;
-using System.Reflection;
 using System.Text.Json;
 using JacksonVeroneze.NET.EntityFramework.Interfaces;
 using JacksonVeroneze.NET.Pagination.Offset;
@@ -126,8 +125,7 @@ public sealed class GetAccountsPagedEndpointTests : IDisposable
     public async Task GetAccounts_Ca01AccountWithoutOptionalFields_OmitsThemAsync()
     {
         // Arrange
-        _accounts.Add(WithId(
-            Account.Create(CustomerId, null, null, null, null, null).Value!, 2));
+        _accounts.Add(new Account { Id = 2, CustomerId = CustomerId });
 
         // Act
         using JsonDocument body = await GetJsonAsync(Path);
@@ -276,32 +274,25 @@ public sealed class GetAccountsPagedEndpointTests : IDisposable
 
     private static Customer NewCustomer(int id)
     {
-        Customer customer = Customer.Create("Synthetic Customer",
-            null, null, null, null, null, null, null, null, null, null).Value!;
-
-        return WithId(customer, id);
+        return new Customer
+        {
+            Id = id,
+            Name = "Synthetic Customer",
+        };
     }
 
     private static Account NewAccount(int id, int? customerId)
     {
-        Account account = Account.Create(
-            customerId, 3, "savings", 10.50m,
-            new DateOnly(2020, 1, 31), "active").Value!;
-
-        return WithId(account, id);
-    }
-
-    // o id vem do banco: não há como informá-lo pela factory
-    private static TEntity WithId<TEntity>(TEntity entity, int id)
-    {
-        FieldInfo field = typeof(TEntity)
-            .GetField("<Id>k__BackingField",
-                BindingFlags.Instance | BindingFlags.NonPublic)
-            .ShouldNotBeNull();
-
-        field.SetValue(entity, id);
-
-        return entity;
+        return new Account
+        {
+            Id = id,
+            CustomerId = customerId,
+            BranchId = 3,
+            AccountType = "savings",
+            Balance = 10.50m,
+            OpenDate = new DateOnly(2020, 1, 31),
+            Status = "active",
+        };
     }
 
     private static List<int> Ids(JsonDocument body)

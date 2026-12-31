@@ -22,8 +22,15 @@ public sealed class CardTransactionsResponseMapperTests
         config.Apply(new CardTransactionsResponseMapper());
         config.Compile();
 
-        CardTransactions transaction = CardTransactions.Create(
-            7, 1, new DateOnly(2026, 1, 31), "grocery", 10.50m, 1).Value!;
+        CardTransactions transaction = new CardTransactions
+        {
+            Id = 7,
+            CardId = 1,
+            TxnDate = new DateOnly(2026, 1, 31),
+            MerchantCategory = "grocery",
+            Amount = 10.50m,
+            IsFraud = 1,
+        };
 
         // Act
         CardTransactionsResponse response = transaction

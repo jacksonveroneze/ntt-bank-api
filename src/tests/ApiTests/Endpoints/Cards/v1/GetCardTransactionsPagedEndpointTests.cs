@@ -231,8 +231,7 @@ public sealed class GetCardTransactionsPagedEndpointTests : IDisposable
     public async Task GetTransactions_Ca07EmptyOptionalFields_OmitsThemAsync()
     {
         // Arrange
-        _transactions.Add(CardTransactions.Create(
-            1, CardId, null, null, null, null).Value!);
+        _transactions.Add(new CardTransactions { Id = 1, CardId = CardId });
 
         // Act
         using JsonDocument body = await GetJsonAsync(Path);
@@ -314,16 +313,31 @@ public sealed class GetCardTransactionsPagedEndpointTests : IDisposable
 
     private static Card NewCard(int id)
     {
-        return Card.Create(
-            id, 3, 1, "credit", new DateOnly(2020, 1, 31),
-            new DateOnly(2030, 1, 31), 10.50m, "active").Value!;
+        return new Card
+        {
+            Id = id,
+            CustomerId = 3,
+            AccountId = 1,
+            CardType = "credit",
+            IssueDate = new DateOnly(2020, 1, 31),
+            ExpiryDate = new DateOnly(2030, 1, 31),
+            CreditLimit = 10.50m,
+            Status = "active",
+        };
     }
 
     private static CardTransactions NewTransaction(
         long id, int? cardId, DateOnly? txnDate)
     {
-        return CardTransactions.Create(
-            id, cardId, txnDate, "grocery", 10.50m, 1).Value!;
+        return new CardTransactions
+        {
+            Id = id,
+            CardId = cardId,
+            TxnDate = txnDate,
+            MerchantCategory = "grocery",
+            Amount = 10.50m,
+            IsFraud = 1,
+        };
     }
 
     private static List<long> Ids(JsonDocument body)
