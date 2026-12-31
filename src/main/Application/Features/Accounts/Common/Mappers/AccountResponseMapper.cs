@@ -13,9 +13,10 @@ public sealed class AccountResponseMapper : IRegister
         config.NewConfig<Account, AccountResponse>()
             .Map(dest => dest.Id, src => src.Id)
             .Map(dest => dest.CustomerId, src => src.CustomerId)
+            .Map(dest => dest.BranchId, src => src.BranchId)
             .Map(dest => dest.AccountType, src => src.AccountType)
-            .Map(dest => dest.BalanceUsd,
-                src => src.Balance == null ? (decimal?)null : src.Balance.Amount)
-            .Map(dest => dest.OpenDate, src => src.OpenDate);
+            .Map(dest => dest.Balance, src => src.Balance)
+            .Map(dest => dest.OpenDate, src => src.OpenDate)
+            .Map(dest => dest.Status, src => src.Status);
     }
 }

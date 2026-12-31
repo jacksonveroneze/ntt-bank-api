@@ -7,11 +7,11 @@ namespace NttBankApi.Application.Abstractions.Repositories.Accounts;
 public interface IAccountRepository
 {
     Task<Account?> GetByIdAsync(
-        string id,
+        int id,
         CancellationToken cancellationToken);
 
-    Task<IReadOnlyCollection<string>> GetIdsByCustomerIdAsync(
-        string customerId,
+    Task<IReadOnlyCollection<int>> GetIdsByCustomerIdAsync(
+        int customerId,
         CancellationToken cancellationToken);
 
     Task<Page<Account>> GetPagedAsync(

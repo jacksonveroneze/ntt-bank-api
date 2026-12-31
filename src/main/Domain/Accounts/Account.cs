@@ -1,35 +1,40 @@
 using JacksonVeroneze.NET.Result;
-using NttBankApi.Domain.ValueObjects;
 
 namespace NttBankApi.Domain.Accounts;
 
 public sealed class Account
 {
-    public string Id { get; } = string.Empty;
+    public int Id { get; }
 
-    public string? CustomerId { get; }
+    public int? CustomerId { get; }
+
+    public int? BranchId { get; }
 
     public string? AccountType { get; }
 
-    public Money? Balance { get; }
+    public decimal? Balance { get; }
 
-    public DateTimeOffset? OpenDate { get; }
+    public DateOnly? OpenDate { get; }
+
+    public string? Status { get; }
 
     private Account(
-        string? customerId, string? accountType,
-        Money? balance, DateTimeOffset? openDate)
+        int? customerId, int? branchId, string? accountType,
+        decimal? balance, DateOnly? openDate, string? status)
     {
         CustomerId = customerId;
+        BranchId = branchId;
         AccountType = accountType;
         Balance = balance;
         OpenDate = openDate;
+        Status = status;
     }
 
     public static Result<Account> Create(
-        string? customerId, string? accountType,
-        Money? balance, DateTimeOffset? openDate)
+        int? customerId, int? branchId, string? accountType,
+        decimal? balance, DateOnly? openDate, string? status)
     {
         return Result<Account>.WithSuccess(
-            new Account(customerId, accountType, balance, openDate));
+            new Account(customerId, branchId, accountType, balance, openDate, status));
     }
 }

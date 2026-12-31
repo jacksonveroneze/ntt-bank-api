@@ -7,5 +7,5 @@ public sealed record GetAccountsPagedRestRequest(
     int? PageSize = null,
     string? OrderBy = null,
     SortDirection? Order = null,
-    string? CustomerId = null,
+    int? CustomerId = null,
     string? AccountType = null);

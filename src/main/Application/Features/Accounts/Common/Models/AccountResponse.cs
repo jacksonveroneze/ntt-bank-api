@@ -1,8 +1,10 @@
 namespace NttBankApi.Application.Features.Accounts.Common.Models;
 
 public sealed record AccountResponse(
-    string Id,
-    string? CustomerId,
+    int Id,
+    int? CustomerId,
+    int? BranchId,
     string? AccountType,
-    decimal? BalanceUsd,
-    DateTimeOffset? OpenDate);
+    decimal? Balance,
+    DateOnly? OpenDate,
+    string? Status);

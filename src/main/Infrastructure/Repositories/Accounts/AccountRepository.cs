@@ -13,15 +13,15 @@ public sealed class AccountRepository(
     IEfCoreRepository<Account, DefaultDbContext> efRepository) : IAccountRepository
 {
     public Task<Account?> GetByIdAsync(
-        string id,
+        int id,
         CancellationToken cancellationToken)
     {
         return efRepository.GetByIdAsync(
             filter => filter.Id == id, cancellationToken);
     }
 
-    public async Task<IReadOnlyCollection<string>> GetIdsByCustomerIdAsync(
-        string customerId,
+    public async Task<IReadOnlyCollection<int>> GetIdsByCustomerIdAsync(
+        int customerId,
         CancellationToken cancellationToken)
     {
         var accounts = await efRepository.GetAllAsync(

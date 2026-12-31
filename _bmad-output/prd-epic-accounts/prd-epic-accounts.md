@@ -2,10 +2,10 @@
 title: "Accounts: consulta de contas"
 template: prd-epic
 label: "Epic PRD"
-version: 1.2.0
+version: 1.3.0
 status: draft
 created: "2026-12-27"
-updated: "2026-12-27"
+updated: "2026-12-31"
 sources:
   - "Pedido e DDL de bank.accounts informados na conversa em 2026-12-27"
   - "src/main/**/Customers"
@@ -38,7 +38,7 @@ sources:
 
 **Fora do escopo:** criar, editar e remover contas; restrição de visualização por cliente, neste momento; construir o MCP [ASSUMPTION: o MCP é feito à parte].
 
-**Dados de uma conta:** identificador (obrigatório); cliente, tipo, saldo em USD e data de abertura (todos podem estar vazios no banco).
+**Dados de uma conta:** identificador (obrigatório); cliente, agência, tipo, saldo (sem moeda informada), data de abertura e status (todos podem estar vazios no banco).
 
 ## Invariants
 <!-- open -->
@@ -67,7 +67,7 @@ sources:
 | Página ou tamanho fora do limite (padrão 20, máximo 100) | Recusa a requisição [ASSUMPTION: igual a customers] |
 | Campo vazio no banco | Omite o campo, sem trocar por zero [ASSUMPTION] |
 | Ordem da lista sem pedido explícito | Identificador da conta, crescente [ASSUMPTION] |
-| Data de abertura sem fuso no banco | Trata como UTC [ASSUMPTION] |
+| Data de abertura | Devolve só a data, sem hora nem fuso |
 
 ## Instrumentation
 <!-- open -->
@@ -92,4 +92,4 @@ sources:
 ## Open questions
 <!-- open -->
 - **OQ-2 — Customers diverge do banco:** decidido em 2026-12-27: corrigir customers antes de construir Accounts, em mudança separada. Accounts fica em espera.
-- **OQ-3 — Tipos de conta:** decidido em 2026-12-27: sem lista de valores; o filtro aceita qualquer texto de até 20 caracteres e um tipo inexistente devolve lista vazia.
+- **OQ-3 — Tipos de conta:** decidido em 2026-12-27: sem lista de valores; o filtro aceita qualquer texto de até 30 caracteres e um tipo inexistente devolve lista vazia.
