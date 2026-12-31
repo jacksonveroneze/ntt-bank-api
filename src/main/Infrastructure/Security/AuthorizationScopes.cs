@@ -13,4 +13,6 @@ public static class AuthorizationScopes
     public const string CardsRead = "cards.read";
 
     public const string TransactionsRead = "transactions.read";
+
+    public const string CardTransactionsRead = "card_transactions.read";
 }
