@@ -15,6 +15,4 @@ public sealed record GetCustomersPagedRequest()
     private const SortDirection DefaultOrder = SortDirection.Ascending;
 
     public Gender? Gender { get; init; }
-
-    public CustomerStatus? Status { get; init; }
 }

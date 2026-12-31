@@ -16,7 +16,7 @@ public sealed class CustomerRepository(
     IEfCoreRepository<Customer, DefaultDbContext> efRepository) : ICustomerRepository
 {
     public Task<Customer?> GetByIdAsync(
-        string id,
+        int id,
         CancellationToken cancellationToken)
     {
         return efRepository.GetByIdAsync(

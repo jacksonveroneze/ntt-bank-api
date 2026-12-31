@@ -11,9 +11,9 @@ internal static class GetCustomerByIdEndpoint
     {
         public RouteGroupBuilder AddGetById()
         {
-            builder.MapGet("{id}", async (
+            builder.MapGet("{id:int}", async (
                     [FromServices] IGetCustomerByIdUseCase useCase,
-                    string id,
+                    int id,
                     CancellationToken cancellationToken) =>
                 {
                     GetCustomerByIdRequest input = new(id);

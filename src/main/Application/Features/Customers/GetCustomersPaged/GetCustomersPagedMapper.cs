@@ -13,7 +13,6 @@ public sealed class GetCustomersPagedMapper : IRegister
 
         config.NewConfig<GetCustomersPagedRequest, CustomerPagedFilter>()
             .Map(dest => dest.Gender, src => src.Gender)
-            .Map(dest => dest.Status, src => src.Status)
             .Map(dest => dest.Pagination, src => src);
 
         // Page/PageSize garantidos pelo Validator (NotNull); sem `!` (CONV-003)

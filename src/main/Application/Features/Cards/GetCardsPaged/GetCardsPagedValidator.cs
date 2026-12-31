@@ -8,8 +8,6 @@ public sealed class GetCardsPagedValidator : AbstractValidator<GetCardsPagedRequ
 {
     private const int MaxPageSize = 100;
 
-    private const int CustomerIdMaxLength = 20;
-
     private static readonly string[] AllowedOrderBy =
     [
         nameof(CardResponse.Id),
@@ -17,10 +15,6 @@ public sealed class GetCardsPagedValidator : AbstractValidator<GetCardsPagedRequ
 
     public GetCardsPagedValidator()
     {
-        RuleFor(request => request.CustomerId)
-            .NotEmpty()
-            .MaximumLength(CustomerIdMaxLength);
-
         RuleFor(request => request.Page)
             .NotNull()
             .GreaterThanOrEqualTo(1);

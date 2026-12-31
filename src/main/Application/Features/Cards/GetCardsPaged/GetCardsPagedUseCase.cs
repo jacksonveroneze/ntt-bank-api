@@ -1,3 +1,4 @@
+using System.Globalization;
 using JacksonVeroneze.NET.Pagination.Offset;
 using MapsterMapper;
 using NttBankApi.Application.Abstractions.Repositories.Accounts;
@@ -31,8 +32,11 @@ public sealed class GetCardsPagedUseCase(
                 .FromNotFound(DomainErrors.CustomerError.NotFound);
         }
 
+        // accounts ainda trata customer_id como texto
+        var accountOwner = request.CustomerId.ToString(CultureInfo.InvariantCulture);
+
         var accountIds = await accountRepository
-            .GetIdsByCustomerIdAsync(request.CustomerId, cancellationToken);
+            .GetIdsByCustomerIdAsync(accountOwner, cancellationToken);
 
         var filter = mapper
             .Map<GetCardsPagedRequest, CardPagedFilter>(request) with

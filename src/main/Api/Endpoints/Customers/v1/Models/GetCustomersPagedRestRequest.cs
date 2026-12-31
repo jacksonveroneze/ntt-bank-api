@@ -8,5 +8,4 @@ public sealed record GetCustomersPagedRestRequest(
     int? PageSize = null,
     string? OrderBy = null,
     SortDirection? Order = null,
-    Gender? Gender = null,
-    CustomerStatus? Status = null);
+    Gender? Gender = null);

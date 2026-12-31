@@ -15,7 +15,7 @@ internal static class GetCardsPagedEndpoint
     {
         public RouteGroupBuilder AddGetCardsPaged()
         {
-            builder.MapGet("{customerId}/cards", async (
+            builder.MapGet("{customerId:int}/cards", async (
                     [FromServices] IMapper mapper,
                     [FromServices] IValidator<GetCardsPagedRequest> validator,
                     [FromServices] IGetCardsPagedUseCase useCase,

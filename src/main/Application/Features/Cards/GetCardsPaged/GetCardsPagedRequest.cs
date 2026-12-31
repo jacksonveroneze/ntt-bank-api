@@ -13,5 +13,5 @@ public sealed record GetCardsPagedRequest()
 
     private const SortDirection DefaultOrder = SortDirection.Ascending;
 
-    public string CustomerId { get; init; } = string.Empty;
+    public int CustomerId { get; init; }
 }

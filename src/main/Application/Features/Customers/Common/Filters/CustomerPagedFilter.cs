@@ -9,7 +9,5 @@ public sealed record CustomerPagedFilter
 {
     public Gender? Gender { get; init; }
 
-    public CustomerStatus? Status { get; init; }
-
     public PaginationParameters? Pagination { get; init; }
 }

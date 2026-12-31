@@ -14,9 +14,7 @@ using NttBankApi.ApiTests.Support;
 using NttBankApi.Domain.Accounts;
 using NttBankApi.Domain.Cards;
 using NttBankApi.Domain.Customers;
-using NttBankApi.Domain.Enums;
 using NttBankApi.Domain.Errors;
-using NttBankApi.Domain.ValueObjects;
 using NttBankApi.Infrastructure.Context;
 using Shouldly;
 using Xunit;
@@ -28,9 +26,11 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
 {
     private const string ReadScope = "cards.read";
 
-    private const string CustomerId = "CUST-1";
+    private const int CustomerId = 1;
 
-    private const string Path = "/v1/customers/CUST-1/cards";
+    private const string AccountOwner = "1";
+
+    private const string Path = "/v1/customers/1/cards";
 
     private readonly List<Customer> _customers = [];
 
@@ -82,8 +82,8 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
     public async Task GetCards_Ca01CardsInTwoAccounts_ReturnsFirstPageOrderedByIdAsync()
     {
         // Arrange
-        _accounts.Add(NewAccount("ACC-1", CustomerId));
-        _accounts.Add(NewAccount("ACC-2", CustomerId));
+        _accounts.Add(NewAccount("ACC-1", AccountOwner));
+        _accounts.Add(NewAccount("ACC-2", AccountOwner));
         _cards.Add(NewCard("CARD-3", "ACC-1"));
         _cards.Add(NewCard("CARD-1", "ACC-2"));
         _cards.Add(NewCard("CARD-2", "ACC-1"));
@@ -111,7 +111,7 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
     public async Task GetCards_Ca01SecondPage_ReturnsRequestedSliceAsync()
     {
         // Arrange
-        _accounts.Add(NewAccount("ACC-1", CustomerId));
+        _accounts.Add(NewAccount("ACC-1", AccountOwner));
         _cards.Add(NewCard("CARD-2", "ACC-1"));
         _cards.Add(NewCard("CARD-1", "ACC-1"));
 
@@ -130,8 +130,8 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
     public async Task GetCards_Ca02OtherCustomerAndOrphanCards_AreNotReturnedAsync()
     {
         // Arrange
-        _accounts.Add(NewAccount("ACC-1", CustomerId));
-        _accounts.Add(NewAccount("ACC-9", "CUST-9"));
+        _accounts.Add(NewAccount("ACC-1", AccountOwner));
+        _accounts.Add(NewAccount("ACC-9", "9"));
         _cards.Add(NewCard("CARD-1", "ACC-1"));
         _cards.Add(NewCard("CARD-2", "ACC-9"));
         _cards.Add(NewCard("CARD-3", null));
@@ -145,8 +145,8 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
 
     // CA-03
     [Theory]
-    [InlineData("CUST-9")]
-    [InlineData(CustomerId)]
+    [InlineData("9")]
+    [InlineData(AccountOwner)]
     public async Task GetCards_Ca03NoAccountOrNoCard_ReturnsEmptyDataAsync(string accountOwner)
     {
         // Arrange
@@ -167,8 +167,6 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
     [InlineData(Path + "?page=-1")]
     [InlineData(Path + "?orderBy=accountId")]
     [InlineData(Path + "?order=Descending")]
-    [InlineData("/v1/customers/%20/cards")]
-    [InlineData("/v1/customers/123456789012345678901/cards")]
     public async Task GetCards_Ca04InvalidInput_ReturnsValidationProblemAsync(string path)
     {
         // Arrange
@@ -190,6 +188,24 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
         _cardStore.Invocations.ShouldBeEmpty();
     }
 
+    // CA-08
+    [Theory]
+    [InlineData("/v1/customers/%20/cards")]
+    [InlineData("/v1/customers/abc/cards")]
+    public async Task GetCards_Ca08NonNumericId_ReturnsNotFoundAsync(string path)
+    {
+        // Arrange
+        using HttpClient client = CreateClient(ReadScope);
+
+        // Act
+        using HttpResponseMessage response = await client.GetAsync(
+            new Uri(path, UriKind.Relative));
+
+        // Assert
+        response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
+        _customerStore.Invocations.ShouldBeEmpty();
+    }
+
     // CA-05
     [Fact]
     public async Task GetCards_Ca05UnknownCustomer_ReturnsNotFoundAsync()
@@ -199,7 +215,7 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
 
         // Act
         using HttpResponseMessage response = await client.GetAsync(
-            new Uri("/v1/customers/none/cards", UriKind.Relative));
+            new Uri("/v1/customers/9/cards", UriKind.Relative));
 
         // Assert
         response.StatusCode.ShouldBe(HttpStatusCode.NotFound);
@@ -213,7 +229,7 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
     public async Task GetCards_Ca06CardWithoutOptionalFields_OmitsThemAsync()
     {
         // Arrange
-        _accounts.Add(NewAccount("ACC-1", CustomerId));
+        _accounts.Add(NewAccount("ACC-1", AccountOwner));
         _cards.Add(Card.Create("CARD-1", "ACC-1", null, null).Value!);
 
         // Act
@@ -245,13 +261,10 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
         response.StatusCode.ShouldBe(expected);
     }
 
-    private static Customer NewCustomer(string id)
+    private static Customer NewCustomer(int id)
     {
-        Email email = Email.Create("synthetic@example.test").Value!;
-
-        Customer customer = Customer.Create("Synthetic Customer", email,
-            "City", "ST", DateOnly.MinValue,
-            Gender.Other, DateTimeOffset.UnixEpoch).Value!;
+        Customer customer = Customer.Create("Synthetic Customer",
+            null, null, null, null, null, null, null, null, null, null).Value!;
 
         return WithId(customer, id);
     }
@@ -268,7 +281,7 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
     }
 
     // o id de Customer e Account vem do banco: não há como informá-lo pela factory
-    private static TEntity WithId<TEntity>(TEntity entity, string id)
+    private static TEntity WithId<TEntity, TKey>(TEntity entity, TKey id)
     {
         FieldInfo field = typeof(TEntity)
             .GetField("<Id>k__BackingField",

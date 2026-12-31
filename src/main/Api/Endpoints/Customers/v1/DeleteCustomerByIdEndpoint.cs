@@ -11,9 +11,9 @@ internal static class DeleteCustomerByIdEndpoint
     {
         public RouteGroupBuilder AddDeleteById()
         {
-            builder.MapDelete("{id}", async (
+            builder.MapDelete("{id:int}", async (
                     [FromServices] IDeleteCustomerByIdUseCase useCase,
-                    string id,
+                    int id,
                     CancellationToken cancellationToken) =>
                 {
                     DeleteCustomerByIdRequest input = new(id);
