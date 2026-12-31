@@ -28,7 +28,7 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
 
     private const int CustomerId = 1;
 
-    private const string AccountOwner = "1";
+    private const int AccountOwner = 1;
 
     private const string Path = "/v1/customers/1/cards";
 
@@ -82,11 +82,11 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
     public async Task GetCards_Ca01CardsInTwoAccounts_ReturnsFirstPageOrderedByIdAsync()
     {
         // Arrange
-        _accounts.Add(NewAccount("ACC-1", AccountOwner));
-        _accounts.Add(NewAccount("ACC-2", AccountOwner));
-        _cards.Add(NewCard("CARD-3", "ACC-1"));
-        _cards.Add(NewCard("CARD-1", "ACC-2"));
-        _cards.Add(NewCard("CARD-2", "ACC-1"));
+        _accounts.Add(NewAccount(1, AccountOwner));
+        _accounts.Add(NewAccount(2, AccountOwner));
+        _cards.Add(NewCard("CARD-3", "1"));
+        _cards.Add(NewCard("CARD-1", "2"));
+        _cards.Add(NewCard("CARD-2", "1"));
 
         // Act
         using JsonDocument body = await GetJsonAsync(Path);
@@ -95,7 +95,7 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
         Ids(body).ShouldBe(["CARD-1", "CARD-2", "CARD-3"]);
 
         JsonElement first = body.RootElement.GetProperty("data")[0];
-        first.GetProperty("accountId").GetString().ShouldBe("ACC-2");
+        first.GetProperty("accountId").GetString().ShouldBe("2");
         first.GetProperty("cardType").GetString().ShouldBe("debit");
         first.GetProperty("expirationDate").GetDateTimeOffset()
             .ShouldBe(DateTimeOffset.UnixEpoch);
@@ -111,9 +111,9 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
     public async Task GetCards_Ca01SecondPage_ReturnsRequestedSliceAsync()
     {
         // Arrange
-        _accounts.Add(NewAccount("ACC-1", AccountOwner));
-        _cards.Add(NewCard("CARD-2", "ACC-1"));
-        _cards.Add(NewCard("CARD-1", "ACC-1"));
+        _accounts.Add(NewAccount(1, AccountOwner));
+        _cards.Add(NewCard("CARD-2", "1"));
+        _cards.Add(NewCard("CARD-1", "1"));
 
         // Act
         using JsonDocument body = await GetJsonAsync(
@@ -130,10 +130,10 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
     public async Task GetCards_Ca02OtherCustomerAndOrphanCards_AreNotReturnedAsync()
     {
         // Arrange
-        _accounts.Add(NewAccount("ACC-1", AccountOwner));
-        _accounts.Add(NewAccount("ACC-9", "9"));
-        _cards.Add(NewCard("CARD-1", "ACC-1"));
-        _cards.Add(NewCard("CARD-2", "ACC-9"));
+        _accounts.Add(NewAccount(1, AccountOwner));
+        _accounts.Add(NewAccount(9, 9));
+        _cards.Add(NewCard("CARD-1", "1"));
+        _cards.Add(NewCard("CARD-2", "9"));
         _cards.Add(NewCard("CARD-3", null));
 
         // Act
@@ -145,13 +145,13 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
 
     // CA-03
     [Theory]
-    [InlineData("9")]
+    [InlineData(9)]
     [InlineData(AccountOwner)]
-    public async Task GetCards_Ca03NoAccountOrNoCard_ReturnsEmptyDataAsync(string accountOwner)
+    public async Task GetCards_Ca03NoAccountOrNoCard_ReturnsEmptyDataAsync(int accountOwner)
     {
         // Arrange
-        _accounts.Add(NewAccount("ACC-1", accountOwner));
-        _cards.Add(NewCard("CARD-1", "ACC-8"));
+        _accounts.Add(NewAccount(1, accountOwner));
+        _cards.Add(NewCard("CARD-1", "8"));
         _cards.Add(NewCard("CARD-2", null));
 
         // Act
@@ -229,8 +229,8 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
     public async Task GetCards_Ca06CardWithoutOptionalFields_OmitsThemAsync()
     {
         // Arrange
-        _accounts.Add(NewAccount("ACC-1", AccountOwner));
-        _cards.Add(Card.Create("CARD-1", "ACC-1", null, null).Value!);
+        _accounts.Add(NewAccount(1, AccountOwner));
+        _cards.Add(Card.Create("CARD-1", "1", null, null).Value!);
 
         // Act
         using JsonDocument body = await GetJsonAsync(Path);
@@ -269,10 +269,10 @@ public sealed class GetCardsPagedEndpointTests : IDisposable
         return WithId(customer, id);
     }
 
-    private static Account NewAccount(string id, string customerId)
+    private static Account NewAccount(int id, int customerId)
     {
         return WithId(
-            Account.Create(customerId, null, null, null).Value!, id);
+            Account.Create(customerId, null, null, null, null, null).Value!, id);
     }
 
     private static Card NewCard(string id, string? accountId)

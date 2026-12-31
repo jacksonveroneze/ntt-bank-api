@@ -6,7 +6,7 @@ namespace NttBankApi.Application.Features.Accounts.Common.Filters;
 [ExcludeFromCodeCoverage]
 public sealed record AccountPagedFilter
 {
-    public string? CustomerId { get; init; }
+    public int? CustomerId { get; init; }
 
     public string? AccountType { get; init; }
 

@@ -32,11 +32,13 @@ public sealed class GetCardsPagedUseCase(
                 .FromNotFound(DomainErrors.CustomerError.NotFound);
         }
 
-        // accounts ainda trata customer_id como texto
-        var accountOwner = request.CustomerId.ToString(CultureInfo.InvariantCulture);
+        var ownedAccountIds = await accountRepository
+            .GetIdsByCustomerIdAsync(request.CustomerId, cancellationToken);
 
-        var accountIds = await accountRepository
-            .GetIdsByCustomerIdAsync(accountOwner, cancellationToken);
+        // cards ainda trata account_id como texto
+        var accountIds = ownedAccountIds
+            .Select(accountId => accountId.ToString(CultureInfo.InvariantCulture))
+            .ToArray();
 
         var filter = mapper
             .Map<GetCardsPagedRequest, CardPagedFilter>(request) with

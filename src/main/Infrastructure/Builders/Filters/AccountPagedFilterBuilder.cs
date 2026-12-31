@@ -17,7 +17,7 @@ public sealed class AccountPagedFilterBuilder(
     {
         FilterBuilder<Account> builder = new();
 
-        if (!string.IsNullOrWhiteSpace(filter.CustomerId))
+        if (filter.CustomerId is not null)
         {
             builder.And(account => account.CustomerId == filter.CustomerId);
         }
