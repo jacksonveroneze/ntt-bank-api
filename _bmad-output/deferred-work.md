@@ -16,3 +16,6 @@
 - source_plan: `_bmad-output/plan-get-customer-accounts.md`
   summary: Os ApiTests seguem falhando de forma intermitente, o que impede garantir "testes verdes" em uma execução (medium).
   evidence: 2 falhas em 7 execuções nesta mudança, ambas em `GetCustomersPagedEndpointTests`, que o diff não altera; causa provável é o `AddMapper` já registrado, não reconfirmada.
+- source_plan: `_bmad-output/plan-get-card-transactions.md`
+  summary: Os ApiTests seguem falhando de forma intermitente, então "testes verdes" (CA-11, CONST-009) não se garante em uma execução (medium).
+  evidence: "`TypeAdapter.Adapt was already called`; o commit base `ac828c0` falhou em 5 de 10 execuções, e a mudança com `TypeAdapterConfig` próprio por host, testada fora do repositório, passou em 15 de 15."

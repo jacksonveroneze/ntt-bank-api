@@ -11,6 +11,13 @@ public static class DomainErrors
                 "The account with the specified identifier was not found.");
     }
 
+    public static class CardError
+    {
+        public static Error NotFound =>
+            Error.Create("Card.NotFound",
+                "The card with the specified identifier was not found.");
+    }
+
     public static class CustomerError
     {
         public static Error NotFound =>

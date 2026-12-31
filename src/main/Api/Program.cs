@@ -1,6 +1,8 @@
 using CorrelationId;
 using NttBankApi.Api.Endpoints.Accounts.v1;
 using NttBankApi.Api.Endpoints.Accounts.v1.Models;
+using NttBankApi.Api.Endpoints.Cards.v1;
+using NttBankApi.Api.Endpoints.Cards.v1.Models;
 using NttBankApi.Api.Endpoints.Customers.v1;
 using NttBankApi.Api.Endpoints.Customers.v1.Models;
 using NttBankApi.Infrastructure.Configurations;
@@ -27,7 +29,8 @@ builder.Services
         new GetCustomersPagedRestMapper(),
         new GetAccountsPagedRestMapper(),
         new GetCardsPagedRestMapper(),
-        new GetTransactionsPagedRestMapper())
+        new GetTransactionsPagedRestMapper(),
+        new GetCardTransactionsPagedRestMapper())
     .AddDatabase(appConfiguration, builder.Environment)
     .AddApplicationServices()
     .AddOpenTelemetry(appConfiguration)
@@ -43,6 +46,7 @@ app.UseAuthentication();
 app.UseAuthorization();
 app.AddCustomersEndpoints();
 app.AddAccountsEndpoints();
+app.AddCardsEndpoints();
 
 await app.RunAsync();
 

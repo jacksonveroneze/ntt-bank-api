@@ -11,6 +11,7 @@ using NttBankApi.Application.Features.Cards.GetCardsPaged;
 using NttBankApi.Application.Features.Customers.DeleteCustomerById;
 using NttBankApi.Application.Features.Customers.GetCustomerById;
 using NttBankApi.Application.Features.Customers.GetCustomersPaged;
+using NttBankApi.Application.Features.Transactions.GetCardTransactionsPaged;
 using NttBankApi.Application.Features.Transactions.GetTransactionsPaged;
 using NttBankApi.Infrastructure.Repositories.Accounts;
 using NttBankApi.Infrastructure.Repositories.Cards;
@@ -46,6 +47,11 @@ public static class AppServicesExtensions
         services.AddScoped<IAccountTransactionsRepository, AccountTransactionsRepository>();
         services.AddScoped<IGetTransactionsPagedUseCase, GetTransactionsPagedUseCase>();
         services.AddScoped<IValidator<GetTransactionsPagedRequest>, GetTransactionsPagedValidator>();
+
+        services.AddScoped<ICardTransactionsRepository, CardTransactionsRepository>();
+        services.AddScoped<IGetCardTransactionsPagedUseCase, GetCardTransactionsPagedUseCase>();
+        services.AddScoped<IValidator<GetCardTransactionsPagedRequest>,
+            GetCardTransactionsPagedValidator>();
 
         #endregion
 

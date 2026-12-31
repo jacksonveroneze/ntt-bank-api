@@ -15,4 +15,6 @@ public static class AuthorizationPolicies
     public const string CardsRead = "CardsRead";
 
     public const string TransactionsRead = "TransactionsRead";
+
+    public const string CardTransactionsRead = "CardTransactionsRead";
 }

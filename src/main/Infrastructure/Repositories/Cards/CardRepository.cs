@@ -12,6 +12,14 @@ namespace NttBankApi.Infrastructure.Repositories.Cards;
 public sealed class CardRepository(
     IEfCoreRepository<Card, DefaultDbContext> efRepository) : ICardRepository
 {
+    public Task<Card?> GetByIdAsync(
+        int id,
+        CancellationToken cancellationToken)
+    {
+        return efRepository.GetByIdAsync(
+            filter => filter.Id == id, cancellationToken);
+    }
+
     public Task<Page<Card>> GetPagedAsync(
         CardPagedFilter filter,
         CancellationToken cancellationToken)

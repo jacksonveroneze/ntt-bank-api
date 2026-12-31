@@ -47,6 +47,11 @@ public static class AuthorizationExtensions
                 AddJwtScopeRequirements(policy, AuthorizationScopes.TransactionsRead);
             });
 
+            options.AddPolicy(AuthorizationPolicies.CardTransactionsRead, policy =>
+            {
+                AddJwtScopeRequirements(policy, AuthorizationScopes.CardTransactionsRead);
+            });
+
             options.AddPolicy(AuthorizationPolicies.CustomersDelete, policy =>
             {
                 AddJwtScopeRequirements(policy, AuthorizationScopes.CustomersDelete);
