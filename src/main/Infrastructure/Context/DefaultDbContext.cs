@@ -23,5 +23,6 @@ public class DefaultDbContext(
         modelBuilder.ApplyConfiguration(new CardConfiguration());
         modelBuilder.ApplyConfiguration(new AccountTransactionsConfiguration());
         modelBuilder.ApplyConfiguration(new CardTransactionsConfiguration());
+        modelBuilder.ApplyConfiguration(new BranchConfiguration());
     }
 }

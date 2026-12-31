@@ -19,3 +19,6 @@
 - source_plan: `_bmad-output/plan-get-card-transactions.md`
   summary: Os ApiTests seguem falhando de forma intermitente, então "testes verdes" (CA-11, CONST-009) não se garante em uma execução (medium).
   evidence: "`TypeAdapter.Adapt was already called`; o commit base `ac828c0` falhou em 5 de 10 execuções, e a mudança com `TypeAdapterConfig` próprio por host, testada fora do repositório, passou em 15 de 15."
+- source_plan: `_bmad-output/plan-get-branch-by-id.md`
+  summary: Os ApiTests seguem falhando de forma intermitente, então "testes verdes" (CA-07, CONST-009) não se garante em uma execução (medium).
+  evidence: Em 10 execuções, o commit base `bf060be` falhou em 8 e a branch em 6, sem falha em testes de Branches. As mensagens incluem `TypeAdapter.Adapt was already called`, status HTTP inesperado e JSON inválido; a causa provável é o `AddMapper` já registrado, fora desta mudança por decisão do plano.

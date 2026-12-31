@@ -1,6 +1,7 @@
 using CorrelationId;
 using NttBankApi.Api.Endpoints.Accounts.v1;
 using NttBankApi.Api.Endpoints.Accounts.v1.Models;
+using NttBankApi.Api.Endpoints.Branches.v1;
 using NttBankApi.Api.Endpoints.Cards.v1;
 using NttBankApi.Api.Endpoints.Cards.v1.Models;
 using NttBankApi.Api.Endpoints.Customers.v1;
@@ -47,6 +48,7 @@ app.UseAuthorization();
 app.AddCustomersEndpoints();
 app.AddAccountsEndpoints();
 app.AddCardsEndpoints();
+app.AddBranchesEndpoints();
 
 await app.RunAsync();
 
